@@ -43,12 +43,14 @@ require_once INCLUDES_PATH . '/header.php';
       </div>
       <div class="about-media-pane">
         <div class="about-img-wrapper">
-          <img src="<?= asset_url('assets/images/about/studio-bay.jpg') ?>" 
-               alt="Ecomshoot Commercial Photography Studio Facility and Staging Bay" 
-               width="600" 
-               height="450" 
-               loading="eager"
-               class="about-studio-img">
+          <?= render_picture('assets/images/about/studio-bay.jpg', [
+            'alt' => 'Ecomshoot Commercial Photography Studio Facility and Staging Bay',
+            'width' => 600,
+            'height' => 450,
+            'loading' => 'eager',
+            'fetchpriority' => 'high',
+            'class' => 'about-studio-img',
+          ]) ?>
           <div class="about-stat-card">
             <span class="stat-big">100%</span>
             <span class="stat-unit">TETHERED PROOFING &amp; CALIBRATED OPTICS</span>

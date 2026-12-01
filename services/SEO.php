@@ -49,9 +49,9 @@ class SEO {
         $html[] = '<meta name="robots" content="' . e($meta['robots_meta'] ?? 'index, follow') . '">';
 
         $canonical = $meta['canonical_url'] ?? url();
-        $targetBase = rtrim(get_setting('site_base_url', BASE_URL), '/');
+        $targetBase = effective_site_base_url();
         $canonical = str_replace(
-            ['http://localhost:8000', 'http://127.0.0.1:8000', 'http://localhost:8085', 'http://127.0.0.1:8085', 'https://demo.ecomshoots.in', 'http://demo.ecomshoots.in', 'https://ecommshoots.in', 'http://ecommshoots.in'],
+            ['http://localhost:8000', 'http://127.0.0.1:8000', 'http://localhost:8080', 'http://127.0.0.1:8080', 'http://localhost:8085', 'http://127.0.0.1:8085', 'https://demo.ecomshoots.in', 'http://demo.ecomshoots.in', 'https://ecommshoots.in', 'http://ecommshoots.in'],
             $targetBase,
             $canonical
         );

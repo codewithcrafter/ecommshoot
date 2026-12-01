@@ -9,13 +9,7 @@ require_once __DIR__ . '/config/config.php';
 require_once INCLUDES_PATH . '/breadcrumbs.php';
 
 $db = Database::getInstance()->getConnection();
-$services = [];
-try {
-    $services = $db->query("SELECT * FROM services WHERE status = 'published' AND slug != 'professional-product-photography' ORDER BY display_order ASC")->fetchAll(PDO::FETCH_ASSOC);
-} catch (PDOException $e) {
-    error_log("Database Query Error [services]: " . $e->getMessage());
-    $services = [];
-}
+$services = get_published_services($db);
 
 require_once INCLUDES_PATH . '/header.php';
 $flash = get_flash();
@@ -101,12 +95,13 @@ $serviceDirectoryCopy = [
       ?>
         <article class="service-editorial-card luxury-card studio-reveal <?= $isFeatured ? 'card-featured' : '' ?>">
           <div class="card-media-wrapper">
-            <img src="<?= asset_url($svc['featured_image'] ?: 'assets/images/services/' . $svc['slug'] . '.jpg') ?>" 
-                 alt="<?= e($svc['title']) ?> commercial photography sample" 
-                 width="400" 
-                 height="260" 
-                 loading="lazy"
-                 class="service-card-photo">
+            <?= render_picture($svc['featured_image'] ?: 'assets/images/services/' . $svc['slug'] . '.jpg', [
+              'alt' => $svc['title'] . ' commercial photography sample',
+              'width' => 400,
+              'height' => 260,
+              'loading' => 'lazy',
+              'class' => 'service-card-photo',
+            ]) ?>
             <?php if (!empty($svc['badge'])): ?>
               <span class="service-card-badge"><?= e($svc['badge']) ?></span>
             <?php endif; ?>

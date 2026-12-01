@@ -114,14 +114,25 @@ if (php_sapi_name() === 'cli') {
                (isset($_SERVER['SERVER_PORT']) && $_SERVER['SERVER_PORT'] == 443);
     $scheme = $isHttps ? 'https' : 'http';
     $host = $_SERVER['HTTP_HOST'] ?? 'www.ecomshoots.in';
-    $scriptDir = str_replace('\\', '/', dirname($_SERVER['SCRIPT_NAME'] ?? ''));
-    $basePath = ($scriptDir === '/' || $scriptDir === '\\') ? '' : rtrim($scriptDir, '/');
-    if (substr($basePath, -6) === '/admin') {
-        $basePath = substr($basePath, 0, -6);
-    } elseif (substr($basePath, -8) === '/scratch') {
-        $basePath = substr($basePath, 0, -8);
-    } elseif (substr($basePath, -6) === '/tests') {
-        $basePath = substr($basePath, 0, -6);
+    $docRoot = !empty($_SERVER['DOCUMENT_ROOT']) ? realpath($_SERVER['DOCUMENT_ROOT']) : false;
+    $appRootNorm = rtrim(str_replace('\\', '/', ROOT_PATH), '/');
+    $docRootNorm = $docRoot ? rtrim(str_replace('\\', '/', $docRoot), '/') : '';
+
+    if ($docRootNorm !== '' && strcasecmp($appRootNorm, $docRootNorm) === 0) {
+        $basePath = '';
+    } elseif ($docRootNorm !== '' && stripos($appRootNorm, $docRootNorm . '/') === 0) {
+        $rel = substr($appRootNorm, strlen($docRootNorm));
+        $basePath = '/' . trim($rel, '/');
+    } else {
+        $scriptDir = str_replace('\\', '/', dirname($_SERVER['SCRIPT_NAME'] ?? ''));
+        $basePath = ($scriptDir === '/' || $scriptDir === '\\') ? '' : rtrim($scriptDir, '/');
+        foreach (['/admin', '/scratch', '/tests', '/services', '/service', '/blog', '/pages'] as $suffix) {
+            $len = strlen($suffix);
+            if ($basePath === $suffix || substr($basePath, -$len) === $suffix) {
+                $basePath = substr($basePath, 0, -$len);
+                break;
+            }
+        }
     }
 }
 define('BASE_URL', $scheme . '://' . $host . $basePath);
@@ -146,11 +157,95 @@ function e(?string $string): string {
 }
 
 /**
- * Global helper: Get asset URL with cache busting or base resolution
+ * Global helper: Get asset URL with filemtime cache-busting query string
  */
 function asset_url(string $path): string {
     $cleanPath = ltrim($path, '/');
+    if (preg_match('#^https?://#i', $cleanPath)) {
+        return $cleanPath;
+    }
+    $pathOnly = strtok($cleanPath, '?');
+    $queryStr = str_contains($cleanPath, '?') ? substr($cleanPath, strpos($cleanPath, '?')) : '';
+    $diskPath = ROOT_PATH . '/' . $pathOnly;
+    if ($pathOnly !== '' && is_file($diskPath)) {
+        $ver = (string) filemtime($diskPath);
+        $sep = ($queryStr === '') ? '?' : '&';
+        return BASE_URL . '/' . $pathOnly . $queryStr . $sep . 'v=' . $ver;
+    }
     return BASE_URL . '/' . $cleanPath;
+}
+
+/**
+ * Render an <img> wrapped in <picture> with a WebP source when a .webp sibling exists on disk.
+ */
+function render_picture(string $path, array $attrs = []): string {
+    $cleanPath = ltrim(strtok($path, '?'), '/');
+    if (!isset($attrs['decoding'])) {
+        $attrs['decoding'] = 'async';
+    }
+
+    $attrPairs = ['src="' . e(asset_url($path)) . '"'];
+    foreach ($attrs as $key => $val) {
+        if ($val === null || $val === false) {
+            continue;
+        }
+        $attrPairs[] = ($val === true) ? e((string)$key) : (e((string)$key) . '="' . e((string)$val) . '"');
+    }
+    $imgHtml = '<img ' . implode(' ', $attrPairs) . '>';
+
+    if ($cleanPath !== '' && preg_match('/\.(?:jpe?g|png)$/i', $cleanPath)) {
+        $webpRel = preg_replace('/\.(?:jpe?g|png)$/i', '.webp', $cleanPath);
+        if (is_file(ROOT_PATH . '/' . $webpRel)) {
+            return '<picture><source srcset="' . e(asset_url($webpRel)) . '" type="image/webp">' . $imgHtml . '</picture>';
+        }
+    }
+    return $imgHtml;
+}
+
+/**
+ * Global helper: Resolve canonical site base URL without falling back to stale localhost settings in production
+ */
+function effective_site_base_url(): string {
+    global $isLocalDev;
+    if (!empty($isLocalDev)) {
+        return rtrim(BASE_URL, '/');
+    }
+    $configured = rtrim(get_setting('site_base_url', BASE_URL), '/');
+    $currentHost = strtolower((string) ($_SERVER['HTTP_HOST'] ?? ''));
+    if (
+        $configured === '' ||
+        str_contains($configured, 'localhost') ||
+        str_contains($configured, '127.0.0.1') ||
+        ($currentHost !== '' && str_starts_with($currentHost, 'demo.') && !str_contains($configured, 'demo.'))
+    ) {
+        return rtrim(BASE_URL, '/');
+    }
+    return $configured;
+}
+
+/**
+ * Global helper: Fetch lightweight published services list once per HTTP request
+ */
+function get_published_services(?PDO $db = null): array {
+    static $servicesCache = null;
+    if ($servicesCache !== null) {
+        return $servicesCache;
+    }
+    $servicesCache = [];
+    try {
+        $conn = $db ?? Database::getInstance()->getConnection();
+        $stmt = $conn->query(
+            "SELECT id, title, slug, file_name, badge, short_description, featured_image, display_order
+             FROM services
+             WHERE status = 'published' AND slug != 'professional-product-photography'
+             ORDER BY display_order ASC"
+        );
+        $servicesCache = $stmt->fetchAll(PDO::FETCH_ASSOC) ?: [];
+    } catch (Exception $e) {
+        error_log('Database Query Error [get_published_services]: ' . $e->getMessage());
+        $servicesCache = [];
+    }
+    return $servicesCache;
 }
 
 /**

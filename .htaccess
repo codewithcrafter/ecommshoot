@@ -19,6 +19,9 @@ RewriteRule ^index\.php$ / [R=301,L]
 # Canonical redirect for discontinued enterprise service
 RewriteRule ^(?:services?/)?professional-product-photography(\.php)?$ /service/product-photography [R=301,L]
 
+# Favicon fallback (eliminates 404 requests on /favicon.ico)
+RewriteRule ^favicon\.ico$ assets/images/logo.svg [L]
+
 # 1. Services Catalog: /services or /services/ -> services.php
 # (Must precede physical directory check because 'services' is a physical folder on disk)
 RewriteRule ^services/?$ services.php [QSA,L,NC]
@@ -60,4 +63,16 @@ ErrorDocument 404 /
 AddDefaultCharset UTF-8
 <IfModule mod_headers.c>
   Header set X-Content-Type-Options "nosniff"
+</IfModule>
+
+# Gzip Compression for Text, CSS, JS, SVG & XML
+<IfModule mod_deflate.c>
+  AddOutputFilterByType DEFLATE text/html text/plain text/xml text/css text/javascript application/javascript application/x-javascript application/json image/svg+xml
+</IfModule>
+
+# Long-lived immutable caching for versioned (?v=filemtime) static assets
+<IfModule mod_headers.c>
+  <FilesMatch "\.(css|js|svg|jpg|jpeg|png|webp|avif|woff2?)$">
+    Header set Cache-Control "public, max-age=31536000, immutable"
+  </FilesMatch>
 </IfModule>

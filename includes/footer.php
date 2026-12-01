@@ -143,6 +143,16 @@
   <!-- Persistent Floating Contact Buttons (WhatsApp & Call Now) -->
   <?php require_once INCLUDES_PATH . '/floating-contact.php'; ?>
 
+  <?php
+  if (
+    session_status() === PHP_SESSION_ACTIVE &&
+    in_array($_SERVER['REQUEST_METHOD'] ?? 'GET', ['GET', 'HEAD'], true) &&
+    !str_contains($_SERVER['REQUEST_URI'] ?? '', '/admin')
+  ) {
+    session_write_close();
+  }
+  ?>
+
   <!-- Master JavaScript Engine -->
   <script src="<?= asset_url('assets/js/main.js') ?>" defer></script>
   <script src="<?= asset_url('public/js/studio-effects.js') ?>" defer></script>

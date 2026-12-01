@@ -16,7 +16,8 @@ class SEOGenerator {
         $results = [
             'sitemap' => self::generateSitemap(),
             'llms' => self::generateLlmsTxt(),
-            'robots' => self::generateRobotsTxt()
+            'robots' => self::generateRobotsTxt(),
+            'opcache_reset' => function_exists('opcache_reset') ? @opcache_reset() : false,
         ];
         return $results;
     }

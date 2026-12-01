@@ -44,7 +44,7 @@ $features = array_values(array_filter($features, static function (array $feature
 $industries = json_decode($service['industries_json'] ?? '[]', true) ?: [];
 $process = json_decode($service['process_json'] ?? '[]', true) ?: [];
 $faqs = json_decode($service['faqs_json'] ?? '[]', true) ?: [];
-$enquiryServices = $db->query("SELECT title, slug FROM services WHERE status = 'published' AND slug != 'professional-product-photography' ORDER BY display_order ASC")->fetchAll(PDO::FETCH_ASSOC);
+$enquiryServices = get_published_services($db);
 
 // Fetch Related Services
 $relatedSlugs = array_filter(array_map('trim', explode(',', $service['related_slugs'] ?? '')));
@@ -52,7 +52,7 @@ $relatedSlugs = array_values(array_filter($relatedSlugs, fn($s) => $s !== 'profe
 $relatedServices = [];
 if (!empty($relatedSlugs)) {
     $placeholders = implode(',', array_fill(0, count($relatedSlugs), '?'));
-    $relStmt = $db->prepare("SELECT * FROM services WHERE slug IN ($placeholders) AND status = 'published'");
+    $relStmt = $db->prepare("SELECT id, title, slug, badge, short_description, featured_image FROM services WHERE slug IN ($placeholders) AND status = 'published'");
     $relStmt->execute(array_values($relatedSlugs));
     $relatedServices = $relStmt->fetchAll(PDO::FETCH_ASSOC);
 }
@@ -232,11 +232,13 @@ $formIdPrefix = preg_replace('/[^a-z0-9_-]+/i', '-', $service['slug']);
         <?php endif; ?>
       </div>
       <div class="service-media-frame">
-        <img src="<?= asset_url($service['featured_image'] ?: 'assets/images/services/' . $service['slug'] . '.jpg') ?>" 
-             alt="<?= e($service['title']) ?> Studio Setup and Lighting" 
-             width="600" 
-             height="450" 
-             loading="eager">
+        <?= render_picture($service['featured_image'] ?: 'assets/images/services/' . $service['slug'] . '.jpg', [
+          'alt' => $service['title'] . ' Studio Setup and Lighting',
+          'width' => 600,
+          'height' => 450,
+          'loading' => 'eager',
+          'fetchpriority' => 'high',
+        ]) ?>
       </div>
     </div>
   </div>
@@ -321,11 +323,12 @@ $formIdPrefix = preg_replace('/[^a-z0-9_-]+/i', '-', $service['slug']);
 
     <div class="portfolio-grid">
       <div class="portfolio-card">
-        <img src="<?= asset_url('assets/images/services/' . $service['slug'] . '.jpg') ?>" 
-             alt="<?= e($service['title']) ?> Hero Studio Shot" 
-             width="400" 
-             height="300" 
-             loading="lazy">
+        <?= render_picture('assets/images/services/' . $service['slug'] . '.jpg', [
+          'alt' => $service['title'] . ' Hero Studio Shot',
+          'width' => 400,
+          'height' => 300,
+          'loading' => 'lazy',
+        ]) ?>
         <div class="portfolio-overlay">
           <span class="portfolio-tag">Primary Commercial Hero</span>
           <div class="portfolio-title"><?= e($service['title']) ?></div>
@@ -333,11 +336,12 @@ $formIdPrefix = preg_replace('/[^a-z0-9_-]+/i', '-', $service['slug']);
       </div>
 
       <div class="portfolio-card">
-        <img src="<?= asset_url('assets/images/hero/hero-main.jpg') ?>" 
-             alt="<?= e($service['title']) ?> Detail Texture Capture" 
-             width="400" 
-             height="300" 
-             loading="lazy">
+        <?= render_picture('assets/images/hero/hero-main.jpg', [
+          'alt' => $service['title'] . ' Detail Texture Capture',
+          'width' => 400,
+          'height' => 300,
+          'loading' => 'lazy',
+        ]) ?>
         <div class="portfolio-overlay">
           <span class="portfolio-tag">Optical Detail Zoom</span>
           <div class="portfolio-title">Micro-Texture Acuity</div>
@@ -345,11 +349,12 @@ $formIdPrefix = preg_replace('/[^a-z0-9_-]+/i', '-', $service['slug']);
       </div>
 
       <div class="portfolio-card">
-        <img src="<?= asset_url('assets/images/about/studio-bay.jpg') ?>" 
-             alt="<?= e($service['title']) ?> Commercial Studio Set" 
-             width="400" 
-             height="300" 
-             loading="lazy">
+        <?= render_picture('assets/images/about/studio-bay.jpg', [
+          'alt' => $service['title'] . ' Commercial Studio Set',
+          'width' => 400,
+          'height' => 300,
+          'loading' => 'lazy',
+        ]) ?>
         <div class="portfolio-overlay">
           <span class="portfolio-tag">Engineered Lighting Bay</span>
           <div class="portfolio-title">Calibrated Strobe Control</div>
@@ -468,7 +473,12 @@ $formIdPrefix = preg_replace('/[^a-z0-9_-]+/i', '-', $service['slug']);
         <?php $relatedItem = $relatedCopy[$rel['slug']] ?? []; ?>
         <article class="service-card">
           <div class="service-card-media">
-            <img src="<?= asset_url($rel['featured_image'] ?: 'assets/images/services/' . $rel['slug'] . '.jpg') ?>" alt="<?= e($rel['title']) ?>" width="400" height="250" loading="lazy">
+            <?= render_picture($rel['featured_image'] ?: 'assets/images/services/' . $rel['slug'] . '.jpg', [
+              'alt' => $rel['title'],
+              'width' => 400,
+              'height' => 250,
+              'loading' => 'lazy',
+            ]) ?>
           </div>
           <div class="service-card-body">
             <h3 class="service-card-title">

@@ -7,20 +7,21 @@
 $pageIdentifier = 'home';
 require_once __DIR__ . '/config/config.php';
 
-// Fetch published services (excluding discontinued services)
+// Fetch published services via per-request shared cache (excluding discontinued services)
 $db = Database::getInstance()->getConnection();
-$services = [];
-try {
-    $services = $db->query("SELECT * FROM services WHERE status = 'published' AND slug != 'professional-product-photography' ORDER BY display_order ASC")->fetchAll(PDO::FETCH_ASSOC);
-} catch (PDOException $e) {
-    error_log("Database Query Error [services]: " . $e->getMessage());
-    $services = [];
-}
+$services = get_published_services($db);
 
-// Fetch latest 3 published blogs
+// Fetch latest 3 published blogs (listing columns only; avoids large body/schema payloads)
 $blogs = [];
 try {
-    $blogs = $db->query("SELECT b.*, c.name as category_name FROM blogs b LEFT JOIN blog_categories c ON b.category_id = c.id WHERE b.status = 'published' ORDER BY b.published_at DESC LIMIT 3")->fetchAll(PDO::FETCH_ASSOC);
+    $blogs = $db->query(
+        "SELECT b.id, b.slug, b.title, b.excerpt, b.featured_image, b.featured_image_alt, b.author_name, b.read_time, b.published_at, c.name as category_name
+         FROM blogs b
+         LEFT JOIN blog_categories c ON b.category_id = c.id
+         WHERE b.status = 'published'
+         ORDER BY b.published_at DESC
+         LIMIT 3"
+    )->fetchAll(PDO::FETCH_ASSOC);
 } catch (PDOException $e) {
     error_log("Database Query Error [blogs]: " . $e->getMessage());
     $blogs = [];
@@ -191,11 +192,12 @@ require_once INCLUDES_PATH . '/header.php';
       <!-- Shoot 1: Creative Botanical Perfume Splash (Creative Campaigns) -->
       <div class="portfolio-grid-item bento-focus-card span-7">
         <div class="portfolio-inner-frame">
-          <img src="<?= asset_url('assets/images/portfolio/portfolio-1.jpg') ?>" 
-               alt="Luxury botanical perfume with liquid refraction and splash droplets" 
-               width="700" 
-               height="450" 
-               loading="lazy">
+          <?= render_picture('assets/images/portfolio/portfolio-1.jpg', [
+            'alt' => 'Luxury botanical perfume with liquid refraction and splash droplets',
+            'width' => 700,
+            'height' => 450,
+            'loading' => 'lazy',
+          ]) ?>
           <div class="portfolio-hover-overlay">
             <span class="overlay-tag">Beauty &amp; Cosmetics</span>
             <div class="overlay-title">Botanical Fragrance</div>
@@ -207,11 +209,12 @@ require_once INCLUDES_PATH . '/header.php';
       <!-- Shoot 2: Matte ANC Headphones (Electronics) -->
       <div class="portfolio-grid-item bento-focus-card span-5">
         <div class="portfolio-inner-frame">
-          <img src="<?= asset_url('assets/images/portfolio/portfolio-2.jpg') ?>" 
-               alt="Wireless ANC Studio Headphones on dark pedestal with polarized lighting" 
-               width="500" 
-               height="450" 
-               loading="lazy">
+          <?= render_picture('assets/images/portfolio/portfolio-2.jpg', [
+            'alt' => 'Wireless ANC Studio Headphones on dark pedestal with polarized lighting',
+            'width' => 500,
+            'height' => 450,
+            'loading' => 'lazy',
+          ]) ?>
           <div class="portfolio-hover-overlay">
             <span class="overlay-tag">Electronics</span>
             <div class="overlay-title">Matte ANC Headphones</div>
@@ -223,11 +226,12 @@ require_once INCLUDES_PATH . '/header.php';
       <!-- Shoot 3: Diamond Solitaire Ring (Jewellery) -->
       <div class="portfolio-grid-item bento-focus-card span-4">
         <div class="portfolio-inner-frame">
-          <img src="<?= asset_url('assets/images/portfolio/portfolio-3.jpg') ?>" 
-               alt="Diamond Solitaire Ring 60-Slice Focus Stacking Macro" 
-               width="400" 
-               height="380" 
-               loading="lazy">
+          <?= render_picture('assets/images/portfolio/portfolio-3.jpg', [
+            'alt' => 'Diamond Solitaire Ring 60-Slice Focus Stacking Macro',
+            'width' => 400,
+            'height' => 380,
+            'loading' => 'lazy',
+          ]) ?>
           <div class="portfolio-hover-overlay">
             <span class="overlay-tag">Luxury Jewellery</span>
             <div class="overlay-title">Diamond Solitaire Ring</div>
@@ -239,11 +243,12 @@ require_once INCLUDES_PATH . '/header.php';
       <!-- Shoot 4: Artisanal Ceramicware (Lifestyle) -->
       <div class="portfolio-grid-item bento-focus-card span-4">
         <div class="portfolio-inner-frame">
-          <img src="<?= asset_url('assets/images/portfolio/portfolio-4.jpg') ?>" 
-               alt="Minimalist Ceramic Homeware staged in morning sunlight" 
-               width="400" 
-               height="380" 
-               loading="lazy">
+          <?= render_picture('assets/images/portfolio/portfolio-4.jpg', [
+            'alt' => 'Minimalist Ceramic Homeware staged in morning sunlight',
+            'width' => 400,
+            'height' => 380,
+            'loading' => 'lazy',
+          ]) ?>
           <div class="portfolio-hover-overlay">
             <span class="overlay-tag">Food &amp; Beverage</span>
             <div class="overlay-title">Artisan Cornichons</div>
@@ -255,11 +260,12 @@ require_once INCLUDES_PATH . '/header.php';
       <!-- Shoot 5: Tailored Wool Blazer (Fashion) -->
       <div class="portfolio-grid-item bento-focus-card span-4">
         <div class="portfolio-inner-frame">
-          <img src="<?= asset_url('assets/images/portfolio/portfolio-5.jpg') ?>" 
-               alt="Tailored Wool Blazer on model with natural drape" 
-               width="400" 
-               height="380" 
-               loading="lazy">
+          <?= render_picture('assets/images/portfolio/portfolio-5.jpg', [
+            'alt' => 'Tailored Wool Blazer on model with natural drape',
+            'width' => 400,
+            'height' => 380,
+            'loading' => 'lazy',
+          ]) ?>
           <div class="portfolio-hover-overlay">
             <span class="overlay-tag">Fashion &amp; Apparel</span>
             <div class="overlay-title">Tailored Wool Blazer</div>
@@ -271,11 +277,12 @@ require_once INCLUDES_PATH . '/header.php';
       <!-- Shoot 6: Cold-Pressed Citrus Splash (Creative Campaigns) -->
       <div class="portfolio-grid-item bento-focus-card span-5">
         <div class="portfolio-inner-frame">
-          <img src="<?= asset_url('assets/images/portfolio/portfolio-6.jpg') ?>" 
-               alt="Cold-Pressed Artisan Cocktail with splash droplet freezing" 
-               width="500" 
-               height="420" 
-               loading="lazy">
+          <?= render_picture('assets/images/portfolio/portfolio-6.jpg', [
+            'alt' => 'Cold-Pressed Artisan Cocktail with splash droplet freezing',
+            'width' => 500,
+            'height' => 420,
+            'loading' => 'lazy',
+          ]) ?>
           <div class="portfolio-hover-overlay">
             <span class="overlay-tag">Creative Campaign</span>
             <div class="overlay-title">Cold-Pressed Beverage</div>
@@ -287,11 +294,12 @@ require_once INCLUDES_PATH . '/header.php';
       <!-- Shoot 7: Botanical Face Serum (Beauty & Cosmetics) -->
       <div class="portfolio-grid-item bento-focus-card span-7">
         <div class="portfolio-inner-frame">
-          <img src="<?= asset_url('assets/images/portfolio/portfolio-7.jpg') ?>" 
-               alt="Luxury botanical skincare serum with amber bottle and golden highlights" 
-               width="700" 
-               height="420" 
-               loading="lazy">
+          <?= render_picture('assets/images/portfolio/portfolio-7.jpg', [
+            'alt' => 'Luxury botanical skincare serum with amber bottle and golden highlights',
+            'width' => 700,
+            'height' => 420,
+            'loading' => 'lazy',
+          ]) ?>
           <div class="portfolio-hover-overlay">
             <span class="overlay-tag">Beauty &amp; Cosmetics</span>
             <div class="overlay-title">Amber Botanical Serum</div>
@@ -323,12 +331,13 @@ require_once INCLUDES_PATH . '/header.php';
       <?php foreach ($services as $idx => $svc): ?>
         <article class="service-editorial-card luxury-card studio-reveal">
           <div class="card-media-wrapper">
-            <img src="<?= asset_url($svc['featured_image'] ?: 'assets/images/services/' . $svc['slug'] . '.jpg') ?>" 
-                 alt="<?= e($svc['title']) ?> commercial photography sample" 
-                 width="400" 
-                 height="250" 
-                 loading="lazy"
-                 class="service-card-photo">
+            <?= render_picture($svc['featured_image'] ?: 'assets/images/services/' . $svc['slug'] . '.jpg', [
+              'alt' => $svc['title'] . ' commercial photography sample',
+              'width' => 400,
+              'height' => 250,
+              'loading' => 'lazy',
+              'class' => 'service-card-photo',
+            ]) ?>
             <?php if (!empty($svc['badge'])): ?>
               <span class="service-card-badge"><?= e($svc['badge']) ?></span>
             <?php endif; ?>
@@ -373,23 +382,24 @@ require_once INCLUDES_PATH . '/header.php';
         <div class="hero-composition why-composition">
           <!-- Primary Large Showcase Frame -->
           <div class="hero-frame-primary">
-            <img src="<?= asset_url('assets/images/hero/hero-main.jpg') ?>" 
-                 alt="Luxury botanical cosmetics and skincare commercial campaign photography" 
-                 width="640" 
-                 height="480" 
-                 loading="lazy"
-                 decoding="async"
-                 class="hero-img-main">
+            <?= render_picture('assets/images/hero/hero-main.jpg', [
+              'alt' => 'Luxury botanical cosmetics and skincare commercial campaign photography',
+              'width' => 640,
+              'height' => 480,
+              'loading' => 'lazy',
+              'class' => 'hero-img-main',
+            ]) ?>
           </div>
 
           <!-- Secondary Overlapping Offset Frame (Diamond Fire Macro) -->
           <div class="hero-frame-secondary">
-            <img src="<?= asset_url('assets/images/services/jewellery-product-photography.jpg') ?>" 
-                 alt="Diamond solitaire ring macro detail photography" 
-                 width="220" 
-                 height="220" 
-                 loading="lazy"
-                 class="hero-img-inset">
+            <?= render_picture('assets/images/services/jewellery-product-photography.jpg', [
+              'alt' => 'Diamond solitaire ring macro detail photography',
+              'width' => 220,
+              'height' => 220,
+              'loading' => 'lazy',
+              'class' => 'hero-img-inset',
+            ]) ?>
             <div class="inset-caption">60-Slice Focus Stacking</div>
           </div>
 
@@ -592,11 +602,12 @@ require_once INCLUDES_PATH . '/header.php';
       <?php foreach ($blogs as $b): ?>
         <article class="editorial-blog-card">
           <div class="blog-media-wrap">
-            <img src="<?= asset_url($b['featured_image'] ?: 'assets/images/portfolio/portfolio-1.jpg') ?>" 
-                 alt="<?= e($b['title']) ?>" 
-                 width="400" 
-                 height="250" 
-                 loading="lazy">
+            <?= render_picture($b['featured_image'] ?: 'assets/images/portfolio/portfolio-1.jpg', [
+              'alt' => $b['title'],
+              'width' => 400,
+              'height' => 250,
+              'loading' => 'lazy',
+            ]) ?>
             <span class="blog-cat-pill"><?= e($b['category_name'] ?: 'Strategy') ?></span>
           </div>
           <div class="blog-body-wrap">

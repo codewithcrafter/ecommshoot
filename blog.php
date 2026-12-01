@@ -17,49 +17,48 @@ $searchQuery = trim($_GET['q'] ?? '');
 $currentPageNum = max(1, (int)($_GET['page'] ?? 1));
 $perPage = 6;
 
-$sql = "SELECT DISTINCT b.*, c.name as category_name, c.slug as category_slug 
-        FROM blogs b 
-        LEFT JOIN blog_categories c ON b.category_id = c.id";
-
+$fromWhereSql = " FROM blogs b LEFT JOIN blog_categories c ON b.category_id = c.id";
 if ($tagSlug !== '') {
-    $sql .= " INNER JOIN blog_tag_relations btr ON b.id = btr.blog_id 
-              INNER JOIN blog_tags bt ON btr.tag_id = bt.id";
+    $fromWhereSql .= " INNER JOIN blog_tag_relations btr ON b.id = btr.blog_id
+                       INNER JOIN blog_tags bt ON btr.tag_id = bt.id";
 }
 
-$sql .= " WHERE b.status = 'published'";
+$fromWhereSql .= " WHERE b.status = 'published'";
 $params = [];
 
 if ($categorySlug !== '') {
-    $sql .= " AND c.slug = :cat";
+    $fromWhereSql .= " AND c.slug = :cat";
     $params['cat'] = $categorySlug;
 }
 
 if ($tagSlug !== '') {
-    $sql .= " AND bt.slug = :tag";
+    $fromWhereSql .= " AND bt.slug = :tag";
     $params['tag'] = $tagSlug;
 }
 
 if ($searchQuery !== '') {
-    $sql .= " AND (b.title LIKE :q1 OR b.excerpt LIKE :q2 OR b.content LIKE :q3)";
+    $fromWhereSql .= " AND (b.title LIKE :q1 OR b.excerpt LIKE :q2 OR b.content LIKE :q3)";
     $params['q1'] = '%' . $searchQuery . '%';
     $params['q2'] = '%' . $searchQuery . '%';
     $params['q3'] = '%' . $searchQuery . '%';
 }
 
-$sql .= " ORDER BY b.published_at DESC";
-
-$stmt = $db->prepare($sql);
-$stmt->execute($params);
-$allMatchedBlogs = $stmt->fetchAll(PDO::FETCH_ASSOC);
-
-$totalArticles = count($allMatchedBlogs);
-$totalPages = max(1, (int)ceil($totalArticles / $perPage));
+$countStmt = $db->prepare("SELECT COUNT(DISTINCT b.id)" . $fromWhereSql);
+$countStmt->execute($params);
+$totalArticles = (int) $countStmt->fetchColumn();
+$totalPages = max(1, (int) ceil($totalArticles / $perPage));
 if ($currentPageNum > $totalPages) {
     $currentPageNum = $totalPages;
 }
 
 $offset = ($currentPageNum - 1) * $perPage;
-$blogs = array_slice($allMatchedBlogs, $offset, $perPage);
+$listSql = "SELECT DISTINCT b.id, b.category_id, b.title, b.slug, b.excerpt, b.featured_image, b.featured_image_alt, b.author_name, b.author_role, b.read_time, b.published_at, c.name as category_name, c.slug as category_slug"
+    . $fromWhereSql
+    . " ORDER BY b.published_at DESC LIMIT " . (int) $perPage . " OFFSET " . (int) $offset;
+
+$stmt = $db->prepare($listSql);
+$stmt->execute($params);
+$blogs = $stmt->fetchAll(PDO::FETCH_ASSOC);
 
 // If first page and no active search, separate first article as prominent featured spotlight
 $featuredBlog = null;
@@ -70,7 +69,7 @@ if ($currentPageNum === 1 && empty($searchQuery) && empty($categorySlug) && empt
 }
 
 // Fetch categories for filter tabs
-$categories = $db->query("SELECT * FROM blog_categories ORDER BY name ASC")->fetchAll(PDO::FETCH_ASSOC);
+$categories = $db->query("SELECT id, name, slug FROM blog_categories ORDER BY name ASC")->fetchAll(PDO::FETCH_ASSOC);
 
 require_once INCLUDES_PATH . '/header.php';
 ?>
@@ -153,11 +152,13 @@ require_once INCLUDES_PATH . '/header.php';
         <article class="blog-featured-article luxury-card studio-reveal">
           <div class="blog-featured-media">
             <a href="<?= blog_url($featuredBlog['slug']) ?>" tabindex="-1" aria-hidden="true">
-              <img src="<?= asset_url($featuredBlog['featured_image'] ?: 'assets/images/portfolio/portfolio-1.jpg') ?>" 
-                   alt="<?= e($featuredBlog['featured_image_alt'] ?: $featuredBlog['title']) ?>" 
-                   width="800" 
-                   height="500" 
-                   loading="eager">
+              <?= render_picture($featuredBlog['featured_image'] ?: 'assets/images/portfolio/portfolio-1.jpg', [
+                'alt' => $featuredBlog['featured_image_alt'] ?: $featuredBlog['title'],
+                'width' => 800,
+                'height' => 500,
+                'loading' => 'eager',
+                'fetchpriority' => 'high',
+              ]) ?>
             </a>
             <span class="blog-featured-badge">
               Featured &bull; <?= e($featuredBlog['category_name'] ?: 'Strategy') ?>
@@ -218,11 +219,12 @@ require_once INCLUDES_PATH . '/header.php';
           <article class="blog-card luxury-card studio-reveal">
             <div class="blog-card-media">
               <a href="<?= blog_url($b['slug']) ?>" tabindex="-1" aria-hidden="true">
-                <img src="<?= asset_url($b['featured_image'] ?: 'assets/images/portfolio/portfolio-1.jpg') ?>"
-                     alt="<?= e($b['featured_image_alt'] ?: $b['title']) ?>"
-                     width="420"
-                     height="260"
-                     loading="lazy">
+                <?= render_picture($b['featured_image'] ?: 'assets/images/portfolio/portfolio-1.jpg', [
+                  'alt' => $b['featured_image_alt'] ?: $b['title'],
+                  'width' => 420,
+                  'height' => 260,
+                  'loading' => 'lazy',
+                ]) ?>
               </a>
               <span class="blog-card-badge"><?= e($b['category_name'] ?: 'Strategy') ?></span>
             </div>

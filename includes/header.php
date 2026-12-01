@@ -24,12 +24,19 @@ $socialFb = get_setting('social_facebook', '');
 $socialLi = get_setting('social_linkedin', '');
 $socialYt = get_setting('social_youtube', '');
 
-// Fetch published services for the dropdown (excluding discontinued services)
-try {
-  $db = Database::getInstance()->getConnection();
-  $navServices = $db->query("SELECT title, slug, file_name, badge, short_description FROM services WHERE status = 'published' AND slug != 'professional-product-photography' ORDER BY display_order ASC")->fetchAll(PDO::FETCH_ASSOC);
-} catch (Exception $e) {
-  $navServices = [];
+// Fetch published services once per request via shared helper (avoids duplicate DB queries)
+$navServices = get_published_services();
+
+// Release PHP session file lock early on public GET requests to prevent concurrent request hangs
+if (
+  session_status() === PHP_SESSION_ACTIVE &&
+  in_array($_SERVER['REQUEST_METHOD'] ?? 'GET', ['GET', 'HEAD'], true) &&
+  !str_contains($_SERVER['REQUEST_URI'] ?? '', '/admin')
+) {
+  CSRF::getToken();
+  if (empty($_SESSION['flash'])) {
+    session_write_close();
+  }
 }
 ?>
 <!DOCTYPE html>
@@ -186,9 +193,13 @@ try {
                 <?php foreach ($navServices as $svc): ?>
                   <a href="<?= service_url($svc['slug']) ?>" class="dropdown-item-compact" role="menuitem">
                     <span class="item-thumb-wrapper">
-                      <img src="<?= asset_url('assets/images/services/' . $svc['slug'] . '.jpg') ?>"
-                        alt="<?= e($svc['title']) ?> photography discipline thumbnail" width="36" height="36"
-                        loading="lazy" class="item-thumb-img">
+                      <?= render_picture('assets/images/services/' . $svc['slug'] . '.jpg', [
+                        'alt' => $svc['title'] . ' photography discipline thumbnail',
+                        'width' => 36,
+                        'height' => 36,
+                        'loading' => 'lazy',
+                        'class' => 'item-thumb-img',
+                      ]) ?>
                     </span>
                     <div class="item-text-wrap">
                       <span class="item-title"><?= e($svc['title']) ?></span>

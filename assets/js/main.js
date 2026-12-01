@@ -4,6 +4,23 @@
  */
 
 document.addEventListener('DOMContentLoaded', () => {
+  const bindRafMouseVars = (target, xVar, yVar) => {
+    if (!target) return;
+    let rafPending = false;
+    let lastEvent = null;
+    target.addEventListener('mousemove', (event) => {
+      lastEvent = event;
+      if (rafPending) return;
+      rafPending = true;
+      window.requestAnimationFrame(() => {
+        rafPending = false;
+        if (!lastEvent) return;
+        const rect = target.getBoundingClientRect();
+        target.style.setProperty(xVar, `${lastEvent.clientX - rect.left}px`);
+        target.style.setProperty(yVar, `${lastEvent.clientY - rect.top}px`);
+      });
+    }, { passive: true });
+  };
 
   // 1. Dynamic Header Metrics & Permanent Sticky Elevation Engine
   const topBar = document.querySelector('.top-dispatch-bar');
@@ -362,11 +379,7 @@ document.addEventListener('DOMContentLoaded', () => {
     const popupDialog = document.getElementById('leadPopupDialog');
     const popupCamera = popupOverlay.querySelector('.lead-popup-camera-icon');
     if (popupDialog && window.matchMedia('(pointer: fine)').matches && !window.matchMedia('(prefers-reduced-motion: reduce)').matches) {
-      popupDialog.addEventListener('mousemove', (event) => {
-        const rect = popupDialog.getBoundingClientRect();
-        popupDialog.style.setProperty('--spot-x', `${event.clientX - rect.left}px`);
-        popupDialog.style.setProperty('--spot-y', `${event.clientY - rect.top}px`);
-      });
+      bindRafMouseVars(popupDialog, '--spot-x', '--spot-y');
     }
     if (popupCamera) {
       popupCamera.addEventListener('click', () => {
@@ -947,11 +960,7 @@ document.addEventListener('DOMContentLoaded', () => {
     if (!reducedMotion) {
       cta.classList.add('studio-cta-reveal');
       if (window.matchMedia('(pointer: fine)').matches) {
-        cta.addEventListener('mousemove', (event) => {
-          const rect = cta.getBoundingClientRect();
-          cta.style.setProperty('--cta-x', `${event.clientX - rect.left}px`);
-          cta.style.setProperty('--cta-y', `${event.clientY - rect.top}px`);
-        });
+        bindRafMouseVars(cta, '--cta-x', '--cta-y');
       }
     }
   });
@@ -1051,21 +1060,27 @@ document.addEventListener('DOMContentLoaded', () => {
   // ============================================================================
   const initCardSpotlights = () => {
     if (!window.matchMedia('(pointer: fine)').matches) return;
-    const spotlightCards = document.querySelectorAll(
+    const selector =
       '.service-editorial-card, .editorial-pillar-card, .about-tool-card, ' +
       '.industry-box, .proof-item, .benefit-card, .specs-card, .blog-card, ' +
       '.services-style-card, .test-shoot-box, .cta-banner-editorial, .faq-item, ' +
-      '.about-stat-card, .card, .portfolio-grid-item'
-    );
-    spotlightCards.forEach(card => {
-      card.addEventListener('mousemove', (e) => {
+      '.about-stat-card, .card, .portfolio-grid-item, .luxury-card';
+    let rafPending = false;
+    let lastEvent = null;
+
+    document.addEventListener('mousemove', (e) => {
+      lastEvent = e;
+      if (rafPending) return;
+      rafPending = true;
+      window.requestAnimationFrame(() => {
+        rafPending = false;
+        const card = lastEvent && lastEvent.target && lastEvent.target.closest ? lastEvent.target.closest(selector) : null;
+        if (!card) return;
         const rect = card.getBoundingClientRect();
-        const x = e.clientX - rect.left;
-        const y = e.clientY - rect.top;
-        card.style.setProperty('--mouse-x', `${x}px`);
-        card.style.setProperty('--mouse-y', `${y}px`);
-      }, { passive: true });
-    });
+        card.style.setProperty('--mouse-x', `${lastEvent.clientX - rect.left}px`);
+        card.style.setProperty('--mouse-y', `${lastEvent.clientY - rect.top}px`);
+      });
+    }, { passive: true });
   };
 
   initCardSpotlights();

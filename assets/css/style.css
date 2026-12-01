@@ -15393,3 +15393,7 @@ main {
   border-radius: 18px !important;
   max-height: none !important;
 }
+
+picture {
+  display: contents;
+}

@@ -360,7 +360,7 @@ class MarkdownGenerator {
             $tagNames = array_column($tags, 'name');
 
             // Production Base URL
-            $baseUrl = rtrim(get_setting('site_base_url', BASE_URL), '/');
+            $baseUrl = effective_site_base_url();
             $htmlUrl = blog_url($blog['slug'] ?? $blogId);
             $mdUrl = blog_md_url($blog['slug'] ?? $blogId);
 

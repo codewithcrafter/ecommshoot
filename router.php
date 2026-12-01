@@ -16,6 +16,14 @@ $uri = parse_url($rawUri, PHP_URL_PATH);
 // Normalize URI
 $uri = '/' . ltrim($uri, '/');
 
+// Serve SVG brand icon on /favicon.ico requests (prevents 404)
+if ($uri === '/favicon.ico' && is_file(__DIR__ . '/assets/images/logo.svg')) {
+    header('Content-Type: image/svg+xml');
+    header('Cache-Control: public, max-age=604800');
+    readfile(__DIR__ . '/assets/images/logo.svg');
+    exit;
+}
+
 // Known published service slugs
 $serviceSlugs = [
     'product-photography',

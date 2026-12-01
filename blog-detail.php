@@ -276,12 +276,14 @@ require_once INCLUDES_PATH . '/header.php';
       </header>
 
       <figure class="article-hero-figure">
-        <img src="<?= asset_url($blog['featured_image'] ?: 'assets/images/portfolio/portfolio-1.jpg') ?>"
-             alt="<?= e($blog['featured_image_alt'] ?: $blog['title']) ?>"
-             width="1400"
-             height="787"
-             class="article-hero-img"
-             loading="eager">
+        <?= render_picture($blog['featured_image'] ?: 'assets/images/portfolio/portfolio-1.jpg', [
+          'alt' => $blog['featured_image_alt'] ?: $blog['title'],
+          'width' => 1400,
+          'height' => 787,
+          'class' => 'article-hero-img',
+          'loading' => 'eager',
+          'fetchpriority' => 'high',
+        ]) ?>
         <?php if (!empty($blog['featured_image_caption'])): ?>
           <figcaption class="article-hero-caption">
             <?= e($blog['featured_image_caption']) ?>
@@ -581,11 +583,12 @@ require_once INCLUDES_PATH . '/header.php';
           <article class="blog-card">
             <div class="blog-card-media">
               <a href="<?= blog_url($rb['slug']) ?>" tabindex="-1" aria-hidden="true">
-                <img src="<?= asset_url($rb['featured_image'] ?: 'assets/images/portfolio/portfolio-1.jpg') ?>"
-                     alt="<?= e($rb['featured_image_alt'] ?: $rb['title']) ?>"
-                     width="400"
-                     height="250"
-                     loading="lazy">
+                <?= render_picture($rb['featured_image'] ?: 'assets/images/portfolio/portfolio-1.jpg', [
+                  'alt' => $rb['featured_image_alt'] ?: $rb['title'],
+                  'width' => 400,
+                  'height' => 250,
+                  'loading' => 'lazy',
+                ]) ?>
               </a>
               <span class="blog-card-badge"><?= e($rb['category_name'] ?: 'Strategy') ?></span>
             </div>
