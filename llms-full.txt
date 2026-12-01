@@ -158,7 +158,6 @@ Every decision made by a customer happens in a matter of seconds. As product pho
   - `Service Required`: Required dropdown (Product Photography, E-Commerce Product Photography, Lifestyle Product Photography, Fashion & Apparel Product Photography, Creative & Advertising Product Photography, Jewellery & Luxury Product Photography, Product Photo Editing & Retouching, White Background Product Photography)
   - `Project Requirements / Message`: Required textarea ("Tell us about your product line, shoot volume, or launch timeline...")
 - **Submit Action**: Submit Enquiry
-- **Privacy & Security Guarantee**: Strictly confidential. Studio team responds within 24 hours.
 
 ---
 

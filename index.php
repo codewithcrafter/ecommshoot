@@ -124,10 +124,6 @@ require_once INCLUDES_PATH . '/header.php';
               <span>Submit Enquiry</span>
               <svg width="16" height="16" viewBox="0 0 20 20" fill="currentColor" style="display:inline-block; vertical-align:middle; margin-left:6px;"><path fill-rule="evenodd" d="M3 10a.75.75 0 01.75-.75h10.638L10.23 5.29a.75.75 0 111.04-1.08l5.5 5.25a.75.75 0 010 1.08l-5.5 5.25a.75.75 0 11-1.04-1.08l4.158-3.96H3.75A.75.75 0 013 10z" clip-rule="evenodd" /></svg>
             </button>
-            <div class="lead-form-privacy" style="margin-top: 0.75rem; font-size: 0.78rem; color: #9CA3AF; text-align: center; display: flex; align-items: center; justify-content: center; gap: 6px;">
-              <svg width="12" height="12" viewBox="0 0 24 24" fill="currentColor"><path d="M12 1L3 5v6c0 5.55 3.84 10.74 9 12 5.16-1.26 9-6.45 9-12V5l-9-4zm0 10.99h7c-.53 4.12-3.28 7.79-7 8.94V12H5V6.3l7-3.11v8.8z"/></svg>
-              <span>Strictly confidential. Studio team responds within 24 hours.</span>
-            </div>
           </form>
         </div>
       </div>

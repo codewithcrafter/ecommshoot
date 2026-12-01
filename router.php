@@ -96,8 +96,8 @@ if (preg_match('#^/blog/([0-9]+)\.md$#i', $uri, $matches)) {
     require __DIR__ . '/markdown-serve.php';
     exit;
 }
-if (preg_match('#^/(?:pages|services|service|resources|business|blog)/([a-z0-9-]+)\.md$#i', $uri, $matches)) {
-    $_GET['path'] = strtolower($matches[1]);
+if (preg_match('#^/(pages|services|service|resources|business|blogs|blog)/([a-z0-9-]+)\.md$#i', $uri, $matches)) {
+    $_GET['path'] = strtolower($matches[1] . '/' . $matches[2]);
     require __DIR__ . '/markdown-serve.php';
     exit;
 }

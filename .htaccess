@@ -29,7 +29,7 @@ RewriteRule ^services/([a-z0-9-]+)/?$ $1.php [QSA,L,NC]
 
 # 3. Universal Markdown Document Endpoints (.md)
 # Direct access to .md opens raw markdown inline (never 404 or redirect)
-RewriteRule ^(pages|services|service|resources|business|blog)/([a-z0-9-]+)\.md$ markdown-serve.php?path=$1/$2 [QSA,L,NC]
+RewriteRule ^(pages|page|services|service|resources|resource|business|blogs|blog)/([a-z0-9-]+)\.md$ markdown-serve.php?path=$1/$2 [QSA,L,NC]
 RewriteRule ^([a-z0-9-]+)\.md$ markdown-serve.php?path=$1 [QSA,L,NC]
 
 # 4. Blog HTML by Slug: /blog/article-slug -> blog-detail.php?slug=article-slug

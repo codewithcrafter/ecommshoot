@@ -7,11 +7,25 @@
 
 class MarkdownGenerator {
 
+    private const DIR_TYPE_MAP = [
+        'pages' => 'page',
+        'services' => 'service',
+        'resources' => 'guide',
+        'business' => 'guide',
+    ];
+
     /**
-     * Get the absolute storage directory for published Markdown documents
+     * Get the root directory for all Markdown documents under /content
+     */
+    public static function getContentRoot(): string {
+        return defined('CONTENT_PATH') ? CONTENT_PATH : ROOT_PATH . '/content';
+    }
+
+    /**
+     * Get the absolute storage directory for published blog Markdown documents
      */
     public static function getContentDir(): string {
-        $dir = defined('CONTENT_PATH') ? CONTENT_PATH . '/blogs' : ROOT_PATH . '/content/blogs';
+        $dir = self::getContentRoot() . '/blogs';
         if (!is_dir($dir)) {
             @mkdir($dir, 0755, true);
         }
@@ -26,31 +40,269 @@ class MarkdownGenerator {
     }
 
     /**
-     * Check if a generated Markdown file exists on disk
+     * Resolve an existing blog Markdown file on disk, preferring custom {slug}.md over {id}.md
      */
-    public static function hasFile(int $blogId): bool {
-        $path = self::getFilePath($blogId);
-        return file_exists($path) && filesize($path) > 0;
+    public static function resolveExistingBlogFilePath(int $blogId, ?string $slug = null): ?string {
+        if ($slug === null && $blogId > 0) {
+            try {
+                $db = Database::getInstance()->getConnection();
+                $stmt = $db->prepare("SELECT slug FROM blogs WHERE id = :id LIMIT 1");
+                $stmt->execute(['id' => $blogId]);
+                $slug = $stmt->fetchColumn() ?: '';
+            } catch (Exception $e) {
+                $slug = '';
+            }
+        }
+
+        if (!empty($slug)) {
+            $slugPath = self::getContentDir() . '/' . $slug . '.md';
+            if (file_exists($slugPath) && is_file($slugPath) && filesize($slugPath) > 0) {
+                return $slugPath;
+            }
+        }
+
+        $idPath = self::getFilePath($blogId);
+        if (file_exists($idPath) && is_file($idPath) && filesize($idPath) > 0) {
+            return $idPath;
+        }
+
+        return null;
     }
 
     /**
-     * Retrieve the last generated timestamp of the Markdown file
+     * Check if a generated or custom Markdown file exists on disk
      */
-    public static function getLastGeneratedTime(int $blogId): ?int {
-        $path = self::getFilePath($blogId);
-        return file_exists($path) ? filemtime($path) : null;
+    public static function hasFile(int $blogId, ?string $slug = null): bool {
+        return self::resolveExistingBlogFilePath($blogId, $slug) !== null;
     }
 
     /**
-     * Read the raw content of the generated Markdown file
+     * Retrieve the last modified timestamp of the blog Markdown file
      */
-    public static function getFileContent(int $blogId): ?string {
-        $path = self::getFilePath($blogId);
-        if (file_exists($path)) {
+    public static function getLastGeneratedTime(int $blogId, ?string $slug = null): ?int {
+        $path = self::resolveExistingBlogFilePath($blogId, $slug);
+        return $path ? filemtime($path) : null;
+    }
+
+    /**
+     * Read the raw content of the custom or generated Markdown file
+     */
+    public static function getFileContent(int $blogId, ?string $slug = null): ?string {
+        $path = self::resolveExistingBlogFilePath($blogId, $slug);
+        if ($path) {
             $content = file_get_contents($path);
             return ($content !== false) ? $content : null;
         }
         return null;
+    }
+
+    /**
+     * Atomically write content to a target file path
+     */
+    private static function writeAtomicFile(string $targetPath, string $content): bool {
+        $dir = dirname($targetPath);
+        if (!is_dir($dir)) {
+            @mkdir($dir, 0755, true);
+        }
+
+        $tempPath = $targetPath . '.tmp.' . bin2hex(random_bytes(6));
+        if (file_put_contents($tempPath, $content, LOCK_EX) === false) {
+            return false;
+        }
+
+        if (!rename($tempPath, $targetPath)) {
+            @unlink($tempPath);
+            return false;
+        }
+
+        return true;
+    }
+
+    /**
+     * Extract a clean document title from Markdown heading or fallback to slug
+     */
+    private static function extractMarkdownTitle(string $content, string $fallbackSlug): string {
+        if (preg_match('/^#\s+(.+)$/m', $content, $matches)) {
+            $heading = trim(preg_replace('/\[([^\]]+)\]\([^)]+\)/', '$1', $matches[1]));
+            if ($heading !== '') {
+                return mb_substr($heading, 0, 200);
+            }
+        }
+        return ucwords(str_replace('-', ' ', $fallbackSlug));
+    }
+
+    /**
+     * Accept custom .md files from /content into the database when disk files are newer or forced
+     */
+    public static function syncCustomFilesToDb(bool $forceAcceptDisk = false): array {
+        $stats = ['blogs_synced' => 0, 'docs_synced' => 0];
+
+        try {
+            $db = Database::getInstance()->getConnection();
+            $root = self::getContentRoot();
+
+            // 1. Sync custom blog .md files into blogs.markdown_content
+            $blogDir = $root . '/blogs';
+            if (is_dir($blogDir)) {
+                $blogStmt = $db->prepare("SELECT id, slug, markdown_content, updated_at FROM blogs WHERE slug = :slug LIMIT 1");
+                $updBlog = $db->prepare("UPDATE blogs SET markdown_content = :md, updated_at = FROM_UNIXTIME(:mt) WHERE id = :id");
+
+                foreach (glob($blogDir . '/*.md') ?: [] as $filePath) {
+                    $slug = pathinfo($filePath, PATHINFO_FILENAME);
+                    if ($slug === '' || ctype_digit($slug)) {
+                        continue;
+                    }
+
+                    $blogStmt->execute(['slug' => $slug]);
+                    $blog = $blogStmt->fetch(PDO::FETCH_ASSOC);
+                    if (!$blog) {
+                        continue;
+                    }
+
+                    $mtime = (int) filemtime($filePath);
+                    $dbTime = !empty($blog['updated_at']) ? strtotime($blog['updated_at']) : 0;
+                    $content = file_get_contents($filePath);
+                    if ($content === false || $content === '') {
+                        continue;
+                    }
+
+                    if ($forceAcceptDisk || $mtime > $dbTime) {
+                        $updBlog->execute([
+                            'md' => $content,
+                            'mt' => $mtime,
+                            'id' => (int) $blog['id']
+                        ]);
+                        $stats['blogs_synced']++;
+                    }
+                }
+            }
+
+            // 2. Sync custom pages, services, resources, and business .md files into markdown_documents
+            $findDoc = $db->prepare("SELECT id, slug, related_type, updated_at FROM markdown_documents WHERE slug = :slug LIMIT 1");
+            $updDoc = $db->prepare(
+                "UPDATE markdown_documents SET title = :title, content = :content, related_type = :type, status = 'published', updated_at = FROM_UNIXTIME(:mt) WHERE id = :id"
+            );
+            $insDoc = $db->prepare(
+                "INSERT INTO markdown_documents (title, slug, content, status, related_type, created_at, updated_at) VALUES (:title, :slug, :content, 'published', :type, FROM_UNIXTIME(:mt), FROM_UNIXTIME(:mt))"
+            );
+
+            $aliasSlugs = [
+                'services' => 'services-catalog',
+                'contact' => 'contact-guidelines',
+            ];
+
+            foreach (self::DIR_TYPE_MAP as $folder => $relatedType) {
+                $dirPath = $root . '/' . $folder;
+                if (!is_dir($dirPath)) {
+                    continue;
+                }
+
+                foreach (glob($dirPath . '/*.md') ?: [] as $filePath) {
+                    $slug = strtolower(pathinfo($filePath, PATHINFO_FILENAME));
+                    if ($slug === '') {
+                        continue;
+                    }
+
+                    $content = file_get_contents($filePath);
+                    if ($content === false || $content === '') {
+                        continue;
+                    }
+
+                    $mtime = (int) filemtime($filePath);
+                    $title = self::extractMarkdownTitle($content, $slug);
+
+                    $targetSlugs = [$slug];
+                    if ($folder === 'pages' && isset($aliasSlugs[$slug])) {
+                        $findDoc->execute(['slug' => $aliasSlugs[$slug]]);
+                        if ($findDoc->fetch(PDO::FETCH_ASSOC)) {
+                            $targetSlugs[] = $aliasSlugs[$slug];
+                        }
+                    }
+
+                    foreach ($targetSlugs as $targetSlug) {
+                        $findDoc->execute(['slug' => $targetSlug]);
+                        $existing = $findDoc->fetch(PDO::FETCH_ASSOC);
+
+                        if ($existing) {
+                            $dbTime = !empty($existing['updated_at']) ? strtotime($existing['updated_at']) : 0;
+                            if ($forceAcceptDisk || $mtime > $dbTime) {
+                                $updDoc->execute([
+                                    'title' => $title,
+                                    'content' => $content,
+                                    'type' => $relatedType,
+                                    'mt' => $mtime,
+                                    'id' => (int) $existing['id']
+                                ]);
+                                $stats['docs_synced']++;
+                            }
+                        } else {
+                            $insDoc->execute([
+                                'title' => $title,
+                                'slug' => $targetSlug,
+                                'content' => $content,
+                                'type' => $relatedType,
+                                'mt' => $mtime
+                            ]);
+                            $stats['docs_synced']++;
+                        }
+                    }
+                }
+            }
+        } catch (Exception $e) {
+            error_log('MarkdownGenerator::syncCustomFilesToDb Error: ' . $e->getMessage());
+        }
+
+        return $stats;
+    }
+
+    /**
+     * Resolve canonical /content file path for a markdown_documents record and write updates to disk
+     */
+    public static function syncDocumentToDisk(string $slug, string $content, string $relatedType = 'guide', string $status = 'published'): bool {
+        if ($status !== 'published' || trim($slug) === '') {
+            return false;
+        }
+
+        $root = self::getContentRoot();
+        $cleanSlug = strtolower(trim($slug));
+
+        // Alias mapping when editing legacy DB alias slugs
+        $aliasToDisk = [
+            'services-catalog' => $root . '/pages/services.md',
+            'contact-guidelines' => $root . '/pages/contact.md',
+        ];
+        if (isset($aliasToDisk[$cleanSlug]) && file_exists($aliasToDisk[$cleanSlug])) {
+            $targetPath = $aliasToDisk[$cleanSlug];
+        } else {
+            // Prefer an existing file on disk across known content folders
+            $targetPath = null;
+            foreach (['pages', 'services', 'blogs', 'resources', 'business'] as $folder) {
+                $candidate = $root . '/' . $folder . '/' . $cleanSlug . '.md';
+                if (file_exists($candidate)) {
+                    $targetPath = $candidate;
+                    break;
+                }
+            }
+
+            if ($targetPath === null) {
+                $folderMap = ['page' => 'pages', 'service' => 'services', 'blog' => 'blogs'];
+                $folder = $folderMap[strtolower($relatedType)] ?? 'resources';
+                $targetPath = $root . '/' . $folder . '/' . $cleanSlug . '.md';
+            }
+        }
+
+        if (!self::writeAtomicFile($targetPath, $content)) {
+            return false;
+        }
+
+        try {
+            $mtime = (int) filemtime($targetPath);
+            $db = Database::getInstance()->getConnection();
+            $stmt = $db->prepare("UPDATE markdown_documents SET updated_at = FROM_UNIXTIME(:mt) WHERE slug = :slug");
+            $stmt->execute(['mt' => $mtime, 'slug' => $cleanSlug]);
+        } catch (Exception $e) {}
+
+        return true;
     }
 
     /**
@@ -227,28 +479,24 @@ class MarkdownGenerator {
 
             $markdownDocument = implode("\n", $lines) . "\n";
 
-            // Update database markdown_content copy
-            $updStmt = $db->prepare("UPDATE blogs SET markdown_content = :md WHERE id = :id");
-            $updStmt->execute(['md' => $markdownDocument, 'id' => $blogId]);
+            // Write primary slug-based Markdown file atomically; only touch numeric {id}.md if no slug or legacy file already exists
+            $idPath = self::getFilePath($blogId);
+            $primaryPath = !empty($blog['slug'])
+                ? (self::getContentDir() . '/' . $blog['slug'] . '.md')
+                : $idPath;
 
-            // Atomic file writing for ID-based path
-            $targetPath = self::getFilePath($blogId);
-            $tempPath = $targetPath . '.tmp.' . bin2hex(random_bytes(6));
-
-            if (file_put_contents($tempPath, $markdownDocument, LOCK_EX) === false) {
+            if (!self::writeAtomicFile($primaryPath, $markdownDocument)) {
                 return false;
             }
 
-            if (!rename($tempPath, $targetPath)) {
-                @unlink($tempPath);
-                return false;
+            if ($primaryPath !== $idPath && file_exists($idPath)) {
+                self::writeAtomicFile($idPath, $markdownDocument);
             }
 
-            // Also keep slug-based Markdown file in sync if available
-            if (!empty($blog['slug'])) {
-                $slugPath = self::getContentDir() . '/' . $blog['slug'] . '.md';
-                @file_put_contents($slugPath, $markdownDocument, LOCK_EX);
-            }
+            // Update database markdown_content and match mtime so auto-sync stays consistent
+            $mtime = (int) filemtime($primaryPath);
+            $updStmt = $db->prepare("UPDATE blogs SET markdown_content = :md, updated_at = FROM_UNIXTIME(:mt) WHERE id = :id");
+            $updStmt->execute(['md' => $markdownDocument, 'mt' => $mtime, 'id' => $blogId]);
 
             return true;
         } catch (Exception $e) {

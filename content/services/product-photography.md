@@ -1,163 +1,216 @@
-# Product Photography | Ecomshoot Studio
+# Commercial Product Photography Services
 
-- **Production URL**: https://www.ecomshoots.in/service/product-photography
-- **Discipline**: Commercial Product Photography
-- **Studio Tier**: Core Service
-- **SEO Title**: Product Photography Services | Ecomshoot
-- **Meta Description**: High-definition commercial product photography that captures physical textures, authentic color tonality, and structural form to turn casual store visitors into loyal buyers.
-- **Canonical URL**: https://www.ecomshoots.in/service/product-photography
+* Original page: https://demo.ecomshoots.in/service/product-photography
+* Page type: Frequently asked questions
 
----
+## Summary
 
-## Section 1: Hero Section & Instant Estimate Form
+High-definition commercial product photography that captures physical textures, authentic color tonality, and structural form to turn casual store visitors into loyal buyers.
 
-### Discipline Badge
-- **Core Service**
+## Content
 
-### Main Heading (H1)
-**Commercial Product Photography Services Engineered for Maximum Conversion**
+Core Service
 
-### Description
+# Commercial Product Photography Services Engineered for Maximum Conversion
+
 Our product photography services in Delhi will create crystal clear and realistic images to give your customers confidence to make a purchase. We will create images that are clean and sharp.
 
-### Call to Actions
-- **Primary Action**: Book Now (`https://www.ecomshoots.in/contact`)
-- **Secondary Action**: See How We Work ↓ (`#overview`)
+[Book Now](https://demo.ecomshoots.in/contact) [See How We Work ↓](http://localhost:8000/product-photography#process)
 
-### Instant Studio Estimate Intake Form
-- **Action Destination**: `https://www.ecomshoots.in/submit-lead.php`
-- **Fields**: Full Name, Email Address, Contact Number, Service Required, Project Requirements.
-- **Response SLA**: Direct production estimate within 24 business hours.
+Instant Studio Estimate
 
----
+### Book This Service
 
-## Section 2: Service Overview & Technical Philosophy
+Full Name
 
-### Heading (H2)
-**Professional Images to Show Your Brand is Professional**
+Email Address
 
-### Detailed Description
-Product photography at Ecomshoot is built around commercial conversion science. When prospective buyers browse online, their perception of product quality, durability, and brand prestige is dictated almost entirely by visual fidelity. Our purpose-built commercial studios combine High-resolution commercial digital systems digital backs, calibrated Broncolor Para parabolic reflectors, and precision motorized turntables to capture every angle with tactile realism.
+Contact Number
 
-### Studio Follow-up
+Service Required (Product Photography | E-Commerce Product Photography | Lifestyle Product Photography | Fashion & Apparel Product Photography | Creative & Advertising Product Photography | Jewellery & Luxury Product Photography | Product Photo Editing & Retouching | White Background Product Photography)
+
+Project Requirements / Message
+
+Submit Enquiry
+
+Service Overview
+
+## Professional Images to Show Your Brand is Professional
+
+Product photography at Ecomshoot is built around commercial conversion science. When prospective buyers browse online, their perception of product quality, durability, and brand prestige is dictated almost entirely by visual fidelity. Our purpose-built commercial studios combine Phase One 150MP digital backs, calibrated Broncolor Para parabolic reflectors, and precision motorized turntables to capture every angle with tactile realism.
+
 As a professional commercial product photography studio in Delhi we will create, style, photograph and edit your images to ensure you have consistent catalogue product photography in Delhi.
 
----
+Business Impact
 
-## Section 3: Commercial Business Impact
+## Better Product Images to Improve Your Business
 
-### Heading (H2)
-**Better Product Images to Improve Your Business**
-
-### Context
 Images can impact your click through rates, increase confidence and reduce returns. Here’s how our product photography services in Delhi will help.
 
-### Key Conversion Benefits
-1. **38% Higher Conversion Rate**: Listings with ultra-high resolution, multi-angle imagery consistently outperform standard catalog shots in checkout conversion.
-2. **Drastic Return Reduction**: True-to-life color calibration and millimeter-accurate texture rendering eliminate customer surprises and lower costly product returns.
-3. **Omnichannel Asset Delivery**: Receive pixel-perfect exports pre-formatted for Shopify, Amazon main image compliance, Instagram shoppable ads, and print collateral.
+★
 
----
+### 38% Higher Conversion Rate
 
-## Section 4: Technical Features & Deliverables
+Listings with ultra-high resolution, multi-angle imagery consistently outperform standard catalog shots in checkout conversion.
 
-### Heading (H2)
-**Features and Deliverables in Every Shoot**
+★
 
-### Context
+### Drastic Return Reduction
+
+True-to-life color calibration and millimeter-accurate texture rendering eliminate customer surprises and lower costly product returns.
+
+★
+
+### Omnichannel Asset Delivery
+
+Receive pixel-perfect exports pre-formatted for Shopify, Amazon main image compliance, Instagram shoppable ads, and print collateral.
+
+Studio Specifications
+
+## Features and Deliverables in Every Shoot
+
 All of our product photography services in Delhi will be created with a clear checklist in place to ensure you have consistent images across all your sales channels.
 
-### Standard Deliverables Checklist
-- **100+ Megapixel Medium Format Capture**: Every shot delivers incredible crop latitude and microscopic detail resolution for pinch-to-zoom capabilities.
-- **Calibrated Color Profiles**: Hardware-calibrated workflow with X-Rite ColorChecker charts guaranteeing spectrophotometer-verified color accuracy.
-- **Comprehensive Angle Sequences**: Standard 7-angle coverage including primary hero, 45-degree isometric, rear packaging, bottom base, and critical close-ups.
-- **Multi-Layer Drop Shadows**: Natural drop shadows and reflective surface treatment meticulously crafted during in-house digital post-production.
+✓
 
----
+### 100+ Megapixel Medium Format Capture
 
-## Section 5: Common Industries & Material Handling
+Every shot delivers incredible crop latitude and microscopic detail resolution for pinch-to-zoom capabilities.
 
-### Heading (H2)
-**Most Common Products**
+✓
 
-### Context
+### Calibrated Color Profiles
+
+Hardware-calibrated workflow with X-Rite ColorChecker charts guaranteeing 99.8% spectral color accuracy.
+
+✓
+
+### Comprehensive Angle Sequences
+
+Standard 7-angle coverage including primary hero, 45-degree isometric, rear packaging, bottom base, and critical close-ups.
+
+✓
+
+### Multi-Layer Drop Shadows
+
+Natural drop shadows and reflective surface treatment meticulously crafted during in-house digital post-production.
+
+Visual Proof
+
+## A Closer Look at Our Product Photography
+
+See how we create professional images with lighting, sharpness and texture.
+
+Primary Commercial Hero
+
+Product Photography
+
+Optical Detail Zoom
+
+Micro-Texture Acuity
+
+Engineered Lighting Bay
+
+Calibrated Strobe Control
+
+Category Expertise
+
+## Most Common Products
+
 We will use different lighting for each product type as glass, metal, fabric and packaging all reflect light differently.
 
-### Industry Applications
-- **Consumer Electronics & Gadgets**: Matte finishes, metallic surfaces, OLED displays, and port ergonomics photographed without specular glare.
-- **Cosmetics & Skincare**: Glass bottles, iridescent formulas, droplet textures, and apothecary packaging captured with pristine soft lighting.
-- **Home Goods & Kitchenware**: Stainless steel, ceramics, and textiles captured with balanced fill light to emphasize material warmth and craft.
-- **Packaged Goods (CPG)**: Label legibility, nutrition panel sharpness, and structural carton rigidity aligned with retail inventory standards.
+Consumer Electronics & Gadgets
 
----
+Matte finishes, metallic surfaces, OLED displays, and port ergonomics photographed without specular glare.
 
-## Section 6: Step-by-Step Production Process
+Cosmetics & Skincare
 
-### Heading (H2)
-**How Your Product Photoshoot Works**
+Glass bottles, iridescent formulas, droplet textures, and apothecary packaging captured with pristine soft lighting.
 
-### Context
+Home Goods & Kitchenware
+
+Stainless steel, ceramics, and textiles captured with balanced fill light to emphasize material warmth and craft.
+
+Packaged Goods (CPG)
+
+Label legibility, nutrition panel sharpness, and structural carton rigidity aligned with retail inventory standards.
+
+Production Roadmap
+
+## How Your Product Photoshoot Works
+
 Here’s how we will create your product photoshoot in Delhi.
 
-### Workflow Sequence
-01. **Product Ingestion & Spec Audit**: Products arrive at our secure studio, inspected under 5000K daylight bulbs, logged into inventory, and steamed/prepped.
-02. **Art Direction & Lighting Architecture**: Our master lighting technicians construct customized light modifiers tailored specifically to your product reflectivity.
-03. **Tethered Capture & Live Proofing**: Shooting tethered to Capture One Pro with live client web proofing links for instant real-time feedback and shot sign-off.
-04. **Master Retouching & Compliance QA**: Dust removal, scratch elimination, color correction against physical references, and standardized web optimization.
+01
 
----
+### Product Ingestion & Spec Audit
 
-## Section 7: Frequently Asked Questions
+Products arrive at our secure studio, inspected under 5000K daylight bulbs, logged into inventory, and steamed/prepped.
 
-### Context
+02
+
+### Art Direction & Lighting Architecture
+
+Our master lighting technicians construct customized light modifiers tailored specifically to your product reflectivity.
+
+03
+
+### Tethered Capture & Live Proofing
+
+Shooting tethered to Capture One Pro with live client web proofing links for instant real-time feedback and shot sign-off.
+
+04
+
+### Master Retouching & Compliance QA
+
+Dust removal, scratch elimination, color correction against physical references, and standardized web optimization.
+
+Service FAQ
+
+## Frequently Asked Questions
+
 Find out more about our product photography services in Delhi.
 
-### Question 1: What camera systems and lighting do you employ?
-**Answer**: We shoot predominantly on High-resolution commercial digital systems medium format systems and Sony Alpha 61MP bodies paired with prime tilt-shift lenses and Calibrated studio strobes.
+What camera systems and lighting do you employ?
 
-### Question 2: How do we ship products to your studio?
-**Answer**: Once you book a production run, our logistics team issues pre-addressed shipping tags and an intake packing manifest. We store items in climate-controlled lockers and safely return or donate them upon project completion.
+We shoot predominantly on Phase One IQ4 150MP medium format systems and Sony Alpha 61MP bodies paired with prime tilt-shift lenses and Broncolor studio strobes.
 
-### Question 3: What turnaround times can we expect?
-**Answer**: Standard studio turnaround is 5 to 7 business days from receipt of goods. Expedited 48-hour turnarounds are available for critical launch windows.
+How do we ship products to your studio?
 
-### Question 4: Do you provide Amazon compliant white background images?
-**Answer**: Yes, all hero assets can be delivered on pure sRGB #FFFFFF white background with 85%+ product frame occupancy matching Amazon, Walmart, and Target specifications.
+Once you book a production run, our logistics team issues pre-addressed shipping tags and an intake packing manifest. We store items in climate-controlled lockers and safely return or donate them upon project completion.
 
----
+What turnaround times can we expect?
 
-## Section 8: Related Photography Services
+Standard studio turnaround is 5 to 7 business days from receipt of goods. Expedited 48-hour turnarounds are available for critical launch windows.
 
-Enhance your catalog visuals by combining this discipline with our other production services:
+Do you provide Amazon compliant white background images?
 
-- **[Ecommerce Product Photography](https://www.ecomshoots.in/service/ecommerce-product-photography)**: Explore complementary lighting setups and production deliverables.
-- **[White Background Product Photography](https://www.ecomshoots.in/service/white-background-product-photography)**: Explore complementary lighting setups and production deliverables.
-- **[Product Photo Editing Retouching](https://www.ecomshoots.in/service/product-photo-editing-retouching)**: Explore complementary lighting setups and production deliverables.
+Yes, all hero assets can be delivered on pure sRGB #FFFFFF white background with 85%+ product frame occupancy matching Amazon, Walmart, and Target specifications.
 
----
+Complementary Solutions
 
-## Section 9: Available Studio Time Call-to-Action
+## Related Photography Services
 
-### Badge
-- **Available Studio Time This Month**
+Enhance your product photography services in Delhi with these services.
 
-### Heading (H2)
-**Ready to Get Product Photos That Sell?**
+### [E-Commerce Product Photography](https://demo.ecomshoots.in/service/ecommerce-product-photography)
 
-### Description
-Get professional product images that will convert with our product photography services in Delhi. We will create a plan, take your images, edit and deliver. We will create clean and consistent images for Amazon, Shopify and your own website. Work with a product photographer in Delhi who will treat your catalogue as their own.
+Create consistent sets of images for your online store. Ideal for sellers with lots of products on Shopify, Amazon and Flipkart.
 
-### Actions
-- **Primary Action**: Book Now (`https://www.ecomshoots.in/contact`)
-- **Secondary Action**: View All Services (`https://www.ecomshoots.in/services`)
+[Find Out More →](https://demo.ecomshoots.in/service/ecommerce-product-photography)
 
----
+### [Product Photo Editing](https://demo.ecomshoots.in/service/product-photo-editing-retouching)
 
-## Section 10: Studio Footer & Production Facility
+Clean the background, correct colours, add shadows and remove spots.
 
-- **Studio**: Ecomshoot
-- **Address**: Okhla Industrial Area, Phase III, New Delhi, Delhi 110020, India
-- **Email**: studio@ecomshoots.in
-- **Phone**: +91 98765 43210
-- **Operating Hours**: Monday – Friday: 9:00 AM – 6:30 PM IST
-- **Copyright**: © 2026 Ecomshoot All rights reserved.
+[Find Out More →](https://demo.ecomshoots.in/service/product-photo-editing-retouching)
+
+### [White Background Product Photography](https://demo.ecomshoots.in/service/white-background-product-photography)
+
+Create pure white images that are in line with marketplace guidelines.
+
+[Find Out More →](https://demo.ecomshoots.in/service/white-background-product-photography)
+
+## Canonical URL
+
+http://localhost:8000/product-photography

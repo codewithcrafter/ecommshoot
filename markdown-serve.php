@@ -28,18 +28,33 @@ if (empty($rawPath)) {
 }
 
 $segments = explode('/', $rawPath);
-$type = count($segments) > 1 ? strtolower($segments[0]) : '';
+$rawType = count($segments) > 1 ? strtolower($segments[0]) : '';
+$dirAliases = [
+    'blog' => 'blogs',
+    'blogs' => 'blogs',
+    'service' => 'services',
+    'services' => 'services',
+    'page' => 'pages',
+    'pages' => 'pages',
+    'resource' => 'resources',
+    'resources' => 'resources',
+    'business' => 'business',
+];
+$type = $dirAliases[$rawType] ?? $rawType;
 $slug = strtolower(end($segments));
 
 $content = null;
 $filename = $slug . '.md';
 $modTime = time();
 
-// 1. Direct path lookup in content directory (e.g. content/pages/about.md, content/services/product-photography.md, content/resources/faq.md, content/business/company-information.md)
-$possibleDirectPaths = [
+// 1. Direct path lookup in content directory (normalizing singular route prefixes to actual directories)
+$normalizedPath = $type ? ($type . '/' . implode('/', array_slice($segments, 1))) : $rawPath;
+$possibleDirectPaths = array_unique([
+    ROOT_PATH . '/content/' . $normalizedPath . '.md',
+    ROOT_PATH . '/content/' . str_replace('-', '_', $normalizedPath) . '.md',
     ROOT_PATH . '/content/' . $rawPath . '.md',
     ROOT_PATH . '/content/' . str_replace('-', '_', $rawPath) . '.md',
-];
+]);
 foreach ($possibleDirectPaths as $dp) {
     if (file_exists($dp) && is_file($dp)) {
         $content = file_get_contents($dp);
@@ -49,8 +64,8 @@ foreach ($possibleDirectPaths as $dp) {
     }
 }
 
-// 2. Check Blog Markdown: /blog/{slug}.md or /blog/{id}.md
-if ($content === null && ($type === 'blog' || is_numeric($slug))) {
+// 2. Check Blog Markdown: /blog/{slug}.md or /blog/{id}.md (serve custom disk files first, never overwrite custom files)
+if ($content === null && ($type === 'blogs' || $rawType === 'blog' || is_numeric($slug))) {
     try {
         $db = Database::getInstance()->getConnection();
         $isNumeric = is_numeric($slug);
@@ -62,17 +77,37 @@ if ($content === null && ($type === 'blog' || is_numeric($slug))) {
 
         if ($blog && ($blog['status'] === 'published' || Auth::check())) {
             $blogId = (int)$blog['id'];
-            $content = MarkdownGenerator::getFileContent($blogId);
-            if ($content === null) {
-                if (MarkdownGenerator::generate($blogId)) {
-                    $content = MarkdownGenerator::getFileContent($blogId);
+            $blogSlug = $blog['slug'] ?: '';
+
+            if ($blogSlug !== '') {
+                $customSlugPath = ROOT_PATH . '/content/blogs/' . $blogSlug . '.md';
+                if (file_exists($customSlugPath) && is_file($customSlugPath)) {
+                    $content = file_get_contents($customSlugPath);
+                    $modTime = filemtime($customSlugPath);
+                    $filename = $blogSlug . '.md';
                 }
             }
+
+            if ($content === null) {
+                $diskPath = MarkdownGenerator::getFilePath($blogId);
+                if (file_exists($diskPath) && is_file($diskPath)) {
+                    $content = file_get_contents($diskPath);
+                    $modTime = filemtime($diskPath);
+                    $filename = ($blogSlug ?: 'blog-' . $blogId) . '.md';
+                }
+            }
+
             if ($content === null && !empty($blog['markdown_content'])) {
                 $content = $blog['markdown_content'];
+                $filename = ($blogSlug ?: 'blog-' . $blogId) . '.md';
+                $modTime = !empty($blog['updated_at']) ? strtotime($blog['updated_at']) : time();
             }
-            $filename = ($blog['slug'] ?: 'blog-' . $blogId) . '.md';
-            $modTime = !empty($blog['updated_at']) ? strtotime($blog['updated_at']) : time();
+
+            if ($content === null && MarkdownGenerator::generate($blogId)) {
+                $content = MarkdownGenerator::getFileContent($blogId, $blogSlug);
+                $filename = ($blogSlug ?: 'blog-' . $blogId) . '.md';
+                $modTime = !empty($blog['updated_at']) ? strtotime($blog['updated_at']) : time();
+            }
         }
     } catch (Exception $e) {}
 }

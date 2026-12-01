@@ -79,7 +79,11 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST') {
             ]);
         }
 
-        set_flash('success', 'Markdown document saved successfully.');
+        // Auto-sync saved Markdown document to /content/*.md and regenerate SEO indexes
+        MarkdownGenerator::syncDocumentToDisk($slug, $content, $type, $status);
+        SEOGenerator::regenerateAll();
+
+        set_flash('success', 'Markdown document saved and synced to /content.');
         redirect('admin/markdown.php');
     }
 }

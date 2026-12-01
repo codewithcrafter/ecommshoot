@@ -10,6 +10,9 @@ class SEOGenerator {
      * Regenerate all automated SEO files in one centralized call
      */
     public static function regenerateAll(): array {
+        if (class_exists('MarkdownGenerator')) {
+            MarkdownGenerator::syncCustomFilesToDb(false);
+        }
         $results = [
             'sitemap' => self::generateSitemap(),
             'llms' => self::generateLlmsTxt(),

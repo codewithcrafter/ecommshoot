@@ -233,3 +233,13 @@ try {
 
     </div>
   </header>
+  <script>
+  (function(){
+    var d=document.documentElement,tb=document.querySelector('.top-dispatch-bar'),hd=document.getElementById('siteHeader');
+    var th=(tb&&getComputedStyle(tb).display!=='none')?tb.offsetHeight:0;
+    var hh=hd?hd.offsetHeight:64;
+    d.style.setProperty('--top-bar-height',th+'px');
+    d.style.setProperty('--header-height',hh+'px');
+    d.style.setProperty('--total-header-height',(th+hh)+'px');
+  })();
+  </script>

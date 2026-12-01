@@ -439,42 +439,44 @@ body {
 
 .blog-detail-section .article-layout-grid {
     display: grid !important;
-    grid-template-columns: minmax(0, 1fr) 480px !important;
-    gap: 2.25rem !important;
+    grid-template-columns: minmax(0, 1fr) clamp(350px, 28vw, 410px) !important;
+    gap: clamp(1.75rem, 2.8vw, 2.75rem) !important;
     align-items: start !important;
     position: relative !important;
 }
 
-@media (max-width: 1240px) and (min-width: 992px) {
-    .blog-detail-section .article-layout-grid {
-        grid-template-columns: minmax(0, 1fr) 440px !important;
-        gap: 1.5rem !important;
-    }
-}
-
-@media (max-width: 991px) {
+@media (max-width: 1024px) {
     .blog-detail-section .article-layout-grid {
         grid-template-columns: 1fr !important;
     }
-    .blog-detail-section .article-sidebar-sticky {
+    .blog-detail-section .article-sidebar-sticky,
+    .blog-detail-section .blog-sidebar-col {
+        display: none !important;
         position: static !important;
         max-height: none !important;
     }
+    .blog-detail-section .mobile-toc-container {
+        display: block !important;
+        margin-bottom: 1.75rem !important;
+    }
 }
 
-@media (min-width: 992px) {
+@media (min-width: 1025px) {
+    .blog-detail-section .mobile-toc-container {
+        display: none !important;
+    }
     .blog-detail-section .article-sidebar-sticky,
     .blog-detail-section .blog-sidebar-col {
         position: -webkit-sticky !important;
         position: sticky !important;
-        top: 95px !important;
+        top: calc(var(--total-header-height, 108px) + 20px) !important;
         align-self: start !important;
         height: auto !important;
         max-height: none !important;
         overflow: visible !important;
         display: flex !important;
         flex-direction: column !important;
-        gap: 1.25rem !important;
+        gap: 1.15rem !important;
         z-index: 30 !important;
         width: 100% !important;
         box-sizing: border-box !important;
@@ -707,18 +709,18 @@ body {
 .service-detail-ui .section-title,
 .services-ui-redesign .section-title {
     color: #ffffff !important;
-    font-size: clamp(1.85rem, 3.5vw, 2.75rem) !important;
+    font-size: clamp(1.75rem, 3.1vw, 2.55rem) !important;
     font-weight: 800 !important;
     line-height: 1.2 !important;
     letter-spacing: -0.025em !important;
-    margin: 0.65rem 0 0.85rem !important;
+    margin: 0.6rem 0 0.8rem !important;
 }
 
 .service-detail-ui .section-subtitle,
 .services-ui-redesign .section-subtitle {
     color: rgba(209, 213, 219, 0.82) !important;
-    font-size: clamp(0.98rem, 1.25vw, 1.12rem) !important;
-    line-height: 1.68 !important;
+    font-size: clamp(0.92rem, 1.1vw, 1.04rem) !important;
+    line-height: 1.66 !important;
     max-width: 720px !important;
     margin: 0 auto !important;
     text-align: center !important;
@@ -793,20 +795,20 @@ body {
 
 .service-detail-ui .service-detail-enquiry-hero .page-header-title {
     color: #ffffff !important;
-    font-size: clamp(2.1rem, 4.2vw, 3.4rem) !important;
+    font-size: clamp(1.95rem, 3.8vw, 3.1rem) !important;
     font-weight: 800 !important;
-    line-height: 1.15 !important;
+    line-height: 1.16 !important;
     letter-spacing: -0.025em !important;
-    margin: 0.85rem 0 1.25rem !important;
+    margin: 0.75rem 0 1.1rem !important;
     word-break: break-word !important;
 }
 
 .service-detail-ui .service-detail-enquiry-hero .page-header-sub {
     color: rgba(229, 231, 235, 0.9) !important;
-    font-size: clamp(1rem, 1.2vw, 1.12rem) !important;
-    line-height: 1.7 !important;
-    max-width: 600px !important;
-    margin: 0 0 1.75rem !important;
+    font-size: clamp(0.94rem, 1.1vw, 1.04rem) !important;
+    line-height: 1.68 !important;
+    max-width: 580px !important;
+    margin: 0 0 1.6rem !important;
 }
 
 .service-detail-ui .service-detail-hero-actions {
@@ -919,12 +921,19 @@ body {
     border: 1.5px solid rgba(255, 255, 255, 0.14) !important;
     color: #ffffff !important;
     border-radius: 10px !important;
-    padding: 0.7rem 0.9rem !important;
-    font-size: 0.92rem !important;
+    padding: 0.6rem 0.85rem !important;
+    font-size: 0.85rem !important;
     width: 100% !important;
     box-sizing: border-box !important;
+    height: 44px !important;
     min-height: 44px !important;
     transition: border-color 0.2s ease, box-shadow 0.2s ease !important;
+}
+
+.service-detail-ui .services-enquiry-form textarea.form-control,
+.services-ui-redesign .services-enquiry-form textarea.form-control {
+    height: auto !important;
+    min-height: 82px !important;
 }
 
 .service-detail-ui .services-enquiry-form .form-control:focus,
@@ -1189,41 +1198,60 @@ body {
 /* 10. Structured Studio Workflow (Process Steps) */
 .service-detail-ui .process-grid {
     display: grid !important;
-    grid-template-columns: repeat(4, 1fr) !important;
-    gap: 1.5rem !important;
+    grid-template-columns: repeat(4, minmax(0, 1fr)) !important;
+    gap: 1.35rem !important;
     width: 100% !important;
+    align-items: stretch !important;
 }
 
 .service-detail-ui .process-card {
     background: linear-gradient(165deg, #181322 0%, #110d19 100%) !important;
     border: 1px solid rgba(255, 255, 255, 0.08) !important;
     border-radius: 18px !important;
-    padding: 1.75rem 1.4rem !important;
+    padding: 1.65rem 1.45rem !important;
     box-sizing: border-box !important;
     position: relative !important;
+    display: flex !important;
+    flex-direction: column !important;
+    height: 100% !important;
+    min-height: 0 !important;
 }
 
 .service-detail-ui .process-number {
-    font-size: 2.2rem !important;
-    font-weight: 900 !important;
-    color: #8b5cf6 !important;
+    display: inline-flex !important;
+    align-items: center !important;
+    justify-content: center !important;
+    width: 44px !important;
+    height: 44px !important;
+    min-width: 44px !important;
+    border-radius: 12px !important;
+    background: linear-gradient(135deg, rgba(129, 56, 232, 0.24) 0%, rgba(255, 112, 79, 0.18) 100%) !important;
+    border: 1px solid rgba(167, 139, 250, 0.42) !important;
+    color: #FF852B !important;
+    font-family: 'JetBrains Mono', var(--font-heading), monospace !important;
+    font-size: 1.05rem !important;
+    font-weight: 800 !important;
     line-height: 1 !important;
-    margin-bottom: 0.85rem !important;
-    display: block !important;
+    letter-spacing: 0.04em !important;
+    margin-bottom: 1.1rem !important;
+    flex-shrink: 0 !important;
+    white-space: nowrap !important;
 }
 
 .service-detail-ui .process-title {
     color: #ffffff !important;
-    font-size: 1.15rem !important;
+    font-size: clamp(1.02rem, 1.15vw, 1.14rem) !important;
     font-weight: 700 !important;
-    margin-bottom: 0.5rem !important;
+    line-height: 1.35 !important;
+    margin: 0 0 0.6rem !important;
 }
 
 .service-detail-ui .process-desc {
-    color: rgba(209, 213, 219, 0.78) !important;
-    font-size: 0.92rem !important;
-    line-height: 1.6 !important;
+    color: rgba(209, 213, 219, 0.82) !important;
+    font-size: clamp(0.86rem, 0.2vw + 0.82rem, 0.92rem) !important;
+    line-height: 1.62 !important;
     margin: 0 !important;
+    overflow-wrap: break-word !important;
 }
 
 /* 11. Service Detail FAQ Accordion */
@@ -1361,6 +1389,14 @@ body {
 /* ============================================================================
    RESPONSIVE BREAKPOINTS (Mobile & Tablet Perfection)
    ============================================================================ */
+
+/* Tablet Viewports (<= 1024px) */
+@media (max-width: 1024px) {
+    .service-detail-ui .process-grid {
+        grid-template-columns: repeat(2, minmax(0, 1fr)) !important;
+        gap: 1.25rem !important;
+    }
+}
 
 /* Tablet Viewports (<= 991px) */
 @media (max-width: 991px) {

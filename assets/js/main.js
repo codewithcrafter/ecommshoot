@@ -149,7 +149,7 @@ document.addEventListener('DOMContentLoaded', () => {
       const triggerElement = dropdownParent.querySelector('.nav-link-dropdown-group') || dropdownToggle;
       const rect = triggerElement.getBoundingClientRect();
       const panelWidth = Math.min(540, window.innerWidth - 32);
-      
+
       // Center horizontally under the trigger
       let left = rect.left + (rect.width / 2) - (panelWidth / 2);
 
@@ -171,6 +171,7 @@ document.addEventListener('DOMContentLoaded', () => {
       dropdownMenu.style.maxHeight = `${maxHeight}px`;
       dropdownMenu.style.overflowY = 'auto';
       dropdownMenu.style.zIndex = '1100';
+      dropdownMenu.style.transform = 'none';
     };
 
     const openDropdown = () => {
@@ -283,7 +284,7 @@ document.addEventListener('DOMContentLoaded', () => {
     if (questionBtn) {
       questionBtn.addEventListener('click', () => {
         const isOpen = item.classList.contains('active');
-        
+
         // Close other items in the accordion
         faqItems.forEach((other) => {
           if (other !== item) {
@@ -349,8 +350,8 @@ document.addEventListener('DOMContentLoaded', () => {
     // Clear legacy localStorage cooldown so it never blocks popups across the site
     try {
       localStorage.removeItem('ecomshoot_lead_cooldown');
-    } catch (err) {}
-    
+    } catch (err) { }
+
     // Auto-fill tracking context
     const sourceUrlInput = document.getElementById('popupSourceUrl');
     const sourceTitleInput = document.getElementById('popupSourceTitle');
@@ -779,9 +780,20 @@ document.addEventListener('DOMContentLoaded', () => {
         isClickScrolling = true;
         if (clickTimeout) clearTimeout(clickTimeout);
 
+        // Close mobile drawer before measuring targetTop so collapsing the TOC doesn't shift the scroll destination
+        if (mobileTocDrawer && !mobileTocDrawer.hidden) {
+          mobileTocDrawer.hidden = true;
+          if (mobileTocToggle) {
+            mobileTocToggle.setAttribute('aria-expanded', 'false');
+            mobileTocToggle.classList.remove('is-open');
+          }
+        }
+
+        const topBar = document.querySelector('.top-dispatch-bar');
+        const topBarHeight = (topBar && window.getComputedStyle(topBar).display !== 'none') ? topBar.offsetHeight : 0;
         const header = document.getElementById('siteHeader') || document.querySelector('.site-header');
-        const headerHeight = header ? header.offsetHeight : 80;
-        const targetTop = target.getBoundingClientRect().top + window.scrollY - (headerHeight + 24);
+        const headerHeight = header ? header.offsetHeight : 68;
+        const targetTop = target.getBoundingClientRect().top + window.scrollY - (topBarHeight + headerHeight + 24);
 
         window.scrollTo({
           top: Math.max(0, targetTop),
@@ -796,15 +808,6 @@ document.addEventListener('DOMContentLoaded', () => {
           location.hash = targetId;
         }
 
-        // Close mobile drawer if open
-        if (mobileTocDrawer && !mobileTocDrawer.hidden) {
-          mobileTocDrawer.hidden = true;
-          if (mobileTocToggle) {
-            mobileTocToggle.setAttribute('aria-expanded', 'false');
-            mobileTocToggle.classList.remove('is-open');
-          }
-        }
-
         clickTimeout = setTimeout(() => {
           isClickScrolling = false;
         }, 850);
@@ -817,9 +820,11 @@ document.addEventListener('DOMContentLoaded', () => {
     const calculateActiveSection = () => {
       if (isClickScrolling) return;
 
+      const topBar = document.querySelector('.top-dispatch-bar');
+      const topBarHeight = (topBar && window.getComputedStyle(topBar).display !== 'none') ? topBar.offsetHeight : 0;
       const header = document.getElementById('siteHeader') || document.querySelector('.site-header');
-      const headerHeight = header ? header.offsetHeight : 80;
-      const offsetThreshold = headerHeight + 35; // Reading zone offset below header
+      const headerHeight = header ? header.offsetHeight : 68;
+      const offsetThreshold = topBarHeight + headerHeight + 35; // Reading zone offset below header
 
       const scrollPosition = window.scrollY || window.pageYOffset;
       const windowHeight = window.innerHeight;

@@ -168,9 +168,13 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST') {
 
     // Sanitize rich text HTML to prevent XSS
     $sanitizedContent = HtmlSanitizer::clean($content);
+    $bodyChanged = ($id === 0) || (trim($sanitizedContent) !== trim($blog['content'] ?? ''));
+    $hasCustomDiskMd = ($id > 0) && MarkdownGenerator::hasFile($id, $slug);
 
-    // Synchronize Markdown document version
-    if (empty($markdownContent) || ($blog['content_format'] ?? 'markdown') === 'html') {
+    // Preserve custom disk Markdown when editing non-body metadata; otherwise synchronize from HTML
+    if (!$bodyChanged && $hasCustomDiskMd && !empty($blog['markdown_content'])) {
+        $markdownContent = $blog['markdown_content'];
+    } elseif (empty($markdownContent) || $bodyChanged || ($blog['content_format'] ?? 'markdown') === 'html') {
         $markdownContent = HtmlToMarkdown::convert($sanitizedContent);
     }
 
@@ -262,9 +266,11 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST') {
             }
         }
 
-        // Synchronize Physical Markdown File
+        // Synchronize Physical Markdown File without clobbering untouched custom disk files
         if ($status === 'published') {
-            MarkdownGenerator::generate($savedId);
+            if ($bodyChanged || !$hasCustomDiskMd) {
+                MarkdownGenerator::generate($savedId);
+            }
         } else {
             MarkdownGenerator::delete($savedId);
         }
@@ -309,22 +315,25 @@ require_once __DIR__ . '/includes/header.php';
 <!-- Markdown Physical File Status & Direct Publishing System -->
 <?php if ($id > 0): ?>
   <?php 
-  $mdExists = MarkdownGenerator::hasFile($id);
-  $mdMtime = MarkdownGenerator::getLastGeneratedTime($id);
-  $mdRelativePath = 'content/blogs/' . $id . '.md';
+  $blogSlug = $blog['slug'] ?? '';
+  $resolvedMdPath = MarkdownGenerator::resolveExistingBlogFilePath($id, $blogSlug);
+  $mdExists = $resolvedMdPath !== null;
+  $mdMtime = MarkdownGenerator::getLastGeneratedTime($id, $blogSlug);
+  $mdFileLabel = $mdExists ? basename($resolvedMdPath) : (($blogSlug ?: $id) . '.md');
+  $mdRelativePath = 'content/blogs/' . $mdFileLabel;
   ?>
   <div class="admin-card" style="border-left: 4px solid #6366F1; margin-bottom: 1.5rem;">
     <div class="admin-card-header" style="display: flex; justify-content: space-between; align-items: center; flex-wrap: wrap; gap: 0.75rem;">
       <div>
-        <div class="admin-card-title">Atomic Markdown Publishing Status (/content/blogs/<?= $id ?>.md)</div>
+        <div class="admin-card-title">Atomic Markdown Publishing Status (/<?= e($mdRelativePath) ?>)</div>
         <div style="font-size: 0.8rem; color: var(--admin-text-muted);">
-          Physical Markdown document automatically served to LLM indexers and developers at <code>/blog/<?= $id ?>.md</code>.
+          Physical Markdown document automatically served to LLM indexers and developers at <code>/blog/<?= e($mdFileLabel) ?></code>.
         </div>
       </div>
       <div style="display: flex; gap: 0.5rem; flex-wrap: wrap;">
         <?php if ($mdExists): ?>
-          <a href="<?= blog_md_url($id) ?>" target="_blank" class="btn-admin btn-admin-outline" style="border-color: #6366F1; color: #4338CA;">
-            View Markdown (/blog/<?= $id ?>.md) &nearr;
+          <a href="<?= blog_md_url($blogSlug ?: $id) ?>" target="_blank" class="btn-admin btn-admin-outline" style="border-color: #6366F1; color: #4338CA;">
+            View Markdown (/blog/<?= e($mdFileLabel) ?>) &nearr;
           </a>
         <?php endif; ?>
         <button type="button" class="btn-admin btn-admin-primary" onclick="confirmRegenerateMarkdown()">

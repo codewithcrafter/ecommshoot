@@ -9,6 +9,9 @@ require_once __DIR__ . '/../config/config.php';
 
 $db = Database::getInstance()->getConnection();
 
+// Auto-sync any newer custom .md files from /content into database first
+MarkdownGenerator::syncCustomFilesToDb(false);
+
 // Handle delete
 if (isset($_GET['delete'])) {
     CSRF::check();
