@@ -165,25 +165,35 @@ document.addEventListener('DOMContentLoaded', () => {
 
       const triggerElement = dropdownParent.querySelector('.nav-link-dropdown-group') || dropdownToggle;
       const rect = triggerElement.getBoundingClientRect();
-      const panelWidth = Math.min(540, window.innerWidth - 32);
+      const hdrRect = header ? header.getBoundingClientRect() : null;
+      const panelWidth = Math.min(620, window.innerWidth - 32);
 
-      // Center horizontally under the trigger
+      // Compensate when .site-header creates a fixed-position containing block via backdrop-filter/transform
+      const hdrStyle = header ? window.getComputedStyle(header) : null;
+      const hasFixedCB = !!(hdrStyle && (
+        (hdrStyle.backdropFilter && hdrStyle.backdropFilter !== 'none') ||
+        (hdrStyle.webkitBackdropFilter && hdrStyle.webkitBackdropFilter !== 'none') ||
+        (hdrStyle.transform && hdrStyle.transform !== 'none') ||
+        (hdrStyle.filter && hdrStyle.filter !== 'none')
+      ));
+      const cbTop = (hasFixedCB && hdrRect) ? hdrRect.top : 0;
+      const cbLeft = (hasFixedCB && hdrRect) ? hdrRect.left : 0;
+
+      // Center horizontally under the trigger cleanly within viewport bounds
       let left = rect.left + (rect.width / 2) - (panelWidth / 2);
-
-      // Clamp within viewport margins
       if (left < 16) {
         left = 16;
       } else if (left + panelWidth > window.innerWidth - 16) {
         left = window.innerWidth - panelWidth - 16;
       }
 
-      const top = rect.bottom;
-      const availableHeight = window.innerHeight - top - 16;
+      const desiredTop = hdrRect ? hdrRect.bottom : rect.bottom;
+      const availableHeight = window.innerHeight - desiredTop - 16;
       const maxHeight = Math.max(160, availableHeight);
 
       dropdownMenu.style.position = 'fixed';
-      dropdownMenu.style.top = `${top}px`;
-      dropdownMenu.style.left = `${left}px`;
+      dropdownMenu.style.top = `${Math.round(desiredTop - cbTop)}px`;
+      dropdownMenu.style.left = `${Math.round(left - cbLeft)}px`;
       dropdownMenu.style.width = `${panelWidth}px`;
       dropdownMenu.style.maxHeight = `${maxHeight}px`;
       dropdownMenu.style.overflowY = 'auto';

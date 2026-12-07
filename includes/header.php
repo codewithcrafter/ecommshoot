@@ -188,7 +188,7 @@ if (
                 </a>
               </div>
 
-              <!-- Two-Column Dropdown Grid of All 9 Services with Visual Thumbnails -->
+              <!-- Two-Column Dropdown Grid of All Services with Visual Thumbnails -->
               <div class="dropdown-grid-two-col">
                 <?php foreach ($navServices as $svc): ?>
                   <a href="<?= service_url($svc['slug']) ?>" class="dropdown-item-compact" role="menuitem">
@@ -209,12 +209,6 @@ if (
                     </div>
                   </a>
                 <?php endforeach; ?>
-              </div>
-
-              <!-- Compact Dropdown Bottom Bar -->
-              <div class="dropdown-footer-bar">
-                <span>Looking for turnkey catalog rates?</span>
-                <a href="<?= url('contact.php') ?>" class="dropdown-footer-cta">Get Rate Card &rarr;</a>
               </div>
             </div>
           </li>
